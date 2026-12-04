@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zukko so'z ustozi</title>
+<meta name="description" content="Zukko: rus, ingliz, nemis va arab tilida so'z yodlashga yordam beradigan AI ustoz. Tarjima, talaffuz va kartochkalar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;600;700;800&family=Noto+Naskh+Arabic:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: bright, young, energetic pitch site for learners and judges
+   IDEA   a pocket word notebook and flashcards stuck on a yellow school desk
+   PICTURE the working tutor: type a word, pick a flag-coloured language, get translation + sound, then drill cards
+   COLOUR sunflower yellow ground, black ink, cobalt, tomato, mint; one fixed daytime palette
+   TYPE   Unbounded 800 titles + Manrope; Noto Naskh Arabic for Arabic words
+   LAYOUT title across the top on yellow, translator wide + flashcards beside; phone: title, translator, cards */
+:root{color-scheme:light;--y:#ffd23f;--ink:#141414;--blue:#2f5bff;--red:#ff5a3c;--mint:#2fd39b;--pink:#ffb3d1;--sky:#cfe0ff;--paper:#fffdf5;--mute:#4a4a4a;--sh:4px 4px 0 var(--ink)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.8vw,44px);margin-bottom:14px}
+h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 12px}
+.band{padding-block:clamp(44px,6vw,90px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lead{font-size:17px;max-width:62ch;color:var(--mute)}
+.box{background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--sh)}
+.ar{font-family:"Noto Naskh Arabic",serif;direction:rtl;unicode-bidi:isolate}
+nav{position:sticky;top:0;z-index:30;background:var(--ink);color:#fff;padding:12px max(5vw,16px);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{font:800 20px Unbounded,sans-serif;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;margin-right:auto}
+.logo i{width:34px;height:34px;border-radius:50%;background:var(--y);color:var(--ink);display:grid;place-items:center;font-style:normal;font-size:16px}
+nav .links{display:flex;gap:18px;flex-wrap:wrap}
+nav .links a{color:#fff;text-decoration:none;font-weight:600;font-size:15px;opacity:.85}
+nav .links a:hover{opacity:1;color:var(--y)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:2.5px solid var(--ink);background:var(--red);color:#fff;font:800 15px Manrope,sans-serif;cursor:pointer;text-decoration:none;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.w{background:#fff;color:var(--ink)}
+.btn.b{background:var(--blue)}
+.btn.y{background:var(--y);color:var(--ink)}
+.btn.m{background:var(--mint);color:var(--ink)}
+.btn svg{width:20px;height:20px;flex:none}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.hero{background:var(--y);border-bottom:2.5px solid var(--ink)}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px 48px;align-items:end;margin-bottom:30px}
+.hero h1{font-size:clamp(34px,5vw,60px)}
+.hero h1 u{text-decoration:none;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:0 .18em;box-shadow:var(--sh);display:inline-block;transform:rotate(-2deg)}
+.hero .top p{font-size:17px;font-weight:600;margin-bottom:16px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.app{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.tr{padding:20px;display:flex;flex-direction:column;gap:14px}
+.langs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lang{min-height:52px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;font:800 15px Manrope,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);padding:0 6px}
+.lang i{font-style:normal;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:800 10px Unbounded,sans-serif;flex:none}
+.lang[aria-pressed=true]{background:var(--ink);color:#fff}
+.lang[aria-pressed=true] i{border-color:#fff}
+.inrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.inrow input{font:700 20px Manrope,sans-serif;padding:12px 14px;border:2.5px solid var(--ink);border-radius:12px;width:100%;background:#fff;color:var(--ink)}
+.result{border:2.5px dashed var(--ink);border-radius:16px;padding:18px;background:var(--paper);display:flex;flex-direction:column;gap:10px;min-height:190px}
+.rtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.from{font-weight:700;color:var(--mute);font-size:15px}
+.word{font:800 clamp(34px,5vw,52px)/1.1 Unbounded,sans-serif;word-break:break-word}
+.word.ar{font:600 clamp(40px,6vw,60px)/1.4 "Noto Naskh Arabic",serif}
+.read{font-weight:700;font-size:15px;color:var(--blue)}
+.ract{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.msg{font-size:14px;font-weight:600;color:var(--mute);margin:0}
+.msg.err{color:#b42318}
+.all{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mini{border:2px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;cursor:pointer;text-align:left;font:700 15px Manrope,sans-serif;color:var(--ink);display:grid;gap:2px;min-height:56px}
+.mini small{font:800 11px Unbounded,sans-serif;color:var(--mute)}
+.mini .ar{font-size:19px;text-align:right}
+.mini:hover{background:#fff6cf}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;font-weight:600}
+.sugg button{min-height:36px;padding:0 12px;border:2px solid var(--ink);border-radius:999px;background:#fff;font:700 14px Manrope,sans-serif;cursor:pointer;color:var(--ink)}
+.fc{padding:20px;background:var(--blue);color:#fff;display:flex;flex-direction:column;gap:12px}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fhead b{font:800 18px Unbounded,sans-serif}
+.fhead span{font-size:14px;font-weight:700;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.card{perspective:900px;height:220px;cursor:pointer;border:0;background:none;padding:0;width:100%;font:inherit;color:var(--ink)}
+.flip{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.card.on .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border:2.5px solid var(--ink);border-radius:18px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;box-shadow:var(--sh)}
+.face.back{transform:rotateY(180deg);background:var(--y)}
+.face .tag{font:800 12px Unbounded,sans-serif;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;background:var(--pink)}
+.face .w{font:800 clamp(28px,3.6vw,40px)/1.15 Unbounded,sans-serif;word-break:break-word}
+.face .w.ar{font:600 44px/1.4 "Noto Naskh Arabic",serif}
+.face small{font-weight:700;color:var(--mute)}
+.fbtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fbtn .btn{padding:0 8px;font-size:14px}
+.boxes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:auto}
+.boxes div{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:6px;text-align:center;font-size:12px;font-weight:700}
+.boxes b{display:block;font:800 20px Unbounded,sans-serif}
+.empty{background:#fff;color:var(--ink);border:2.5px dashed var(--ink);border-radius:18px;height:220px;display:grid;place-items:center;text-align:center;padding:20px;font-weight:700}
+.note{font-size:13px;font-weight:600;margin:16px 0 0}
+.pain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.pain .box{padding:22px}
+.pain .box:nth-child(1){background:var(--pink)}
+.pain .box:nth-child(2){background:var(--sky)}
+.pain .box:nth-child(3){background:#c9f3e2}
+.pain b{font:800 clamp(28px,3.2vw,40px)/1 Unbounded,sans-serif;display:block;margin-bottom:10px}
+.pain p{margin:0;font-weight:600}
+.src{font-size:13px;color:var(--mute);margin-top:14px}
+.how{background:var(--ink);color:#fff}
+.how .lead{color:#d6d6d6}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:28px}
+.st{border:2.5px solid #fff;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.st svg{width:64px;height:64px}
+.st p{color:#d6d6d6;margin:0;font-size:15px}
+.leit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:36px;align-items:center}
+.stair{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end;height:260px}
+.stair div{border:2.5px solid var(--ink);border-radius:14px 14px 0 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:10px 4px;text-align:center;font-weight:800;box-shadow:var(--sh)}
+.stair b{font:800 22px Unbounded,sans-serif}
+.stair span{font-size:12px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.plan{padding:24px;display:flex;flex-direction:column;gap:8px}
+.plan.hot{background:var(--y);transform:rotate(-1deg)}
+.plan p{margin:0;font-weight:600;color:var(--mute)}
+.plan.hot p{color:var(--ink)}
+.free{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+.stamp{width:200px;height:200px;border-radius:50%;background:var(--mint);border:2.5px solid var(--ink);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-8deg)}
+.stamp b{font:800 72px/1 Unbounded,sans-serif}
+.stamp span{font:800 20px Unbounded,sans-serif}
+.stamp i{font-style:normal;font-weight:800;font-size:14px;margin-top:4px}
+.tbl{overflow-x:auto;margin-top:24px}
+table{border-collapse:collapse;width:100%;font-size:15px;background:#fff;border:2.5px solid var(--ink)}
+th,td{padding:12px 14px;text-align:left;border-bottom:2px solid var(--ink);vertical-align:top}
+th{background:var(--ink);color:#fff}
+td.y{background:#c9f3e2;font-weight:800}
+td.n{color:var(--mute)}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:28px}
+.road .box{padding:20px}
+.road .box.on{background:var(--red);color:#fff}
+.road .box.on .when{background:#fff}
+.when{display:inline-block;font-weight:800;font-size:13px;background:var(--y);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;margin-bottom:10px;color:var(--ink)}
+.road ul{margin:8px 0 0;padding-left:18px;font-weight:600;font-size:15px}
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.mem{padding:20px;display:grid;grid-template-columns:60px minmax(0,1fr);gap:2px 14px;align-items:center}
+.mem i{grid-row:1/3;width:60px;height:60px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font:800 20px Unbounded,sans-serif;font-style:normal}
+.mem span{color:var(--mute);font-size:14px;font-weight:600}
+.join{background:var(--blue);color:#fff;border-top:2.5px solid var(--ink)}
+.join .lead{color:#e3e9ff}
+.join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+form{padding:22px;display:grid;gap:12px;color:var(--ink)}
+form label{display:grid;gap:6px;font-weight:700;font-size:14px}
+form input,form select{font:600 16px Manrope,sans-serif;padding:11px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+.ok{background:var(--mint);border:2px solid var(--ink);border-radius:10px;padding:12px;font-weight:700}
+.gate{position:fixed;inset:0;z-index:100;background:rgba(20,20,20,.72);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.gate[hidden]{display:none}
+body.locked{overflow:hidden}
+.gbox{width:min(440px,100%);background:var(--y);border:2.5px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:26px;display:grid;gap:14px;animation:pop .3s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}}
+.gbox .logo{color:var(--ink);font-size:22px}
+.gbox h2{font-size:clamp(24px,5vw,30px);margin:0}
+.gbox p{margin:0;font-weight:600}
+.gtabs{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:4px;gap:4px}
+.gtabs button{min-height:42px;border:0;border-radius:9px;background:none;font:800 14px Manrope,sans-serif;cursor:pointer;color:var(--ink)}
+.gtabs button[aria-selected=true]{background:var(--ink);color:var(--y)}
+.gbox form{padding:0;background:none;border:0;box-shadow:none}
+[hidden]{display:none!important}
+.gbox input{font:600 16px Manrope,sans-serif;padding:12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+.gbox input[aria-invalid=true]{border-color:#b42318;background:#fff3f1}
+.hint{font-size:13px;font-weight:600;color:var(--mute)}
+.gerr{background:#fff3f1;border:2px solid #b42318;color:#b42318;border-radius:10px;padding:10px 12px;font-weight:700;font-size:14px}
+.gerr:empty{display:none}
+.gnote{font-size:13px;color:var(--mute);font-weight:600}
+.me{display:flex;align-items:center;gap:10px}
+.me[hidden]{display:none}
+.av{width:36px;height:36px;border-radius:50%;background:var(--mint);color:var(--ink);border:2px solid #fff;display:grid;place-items:center;font:800 15px Unbounded,sans-serif;flex:none}
+.me b{color:#fff;font-size:15px;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.pcard{padding:24px;color:var(--ink);display:grid;gap:16px}
+.phead{display:flex;align-items:center;gap:14px}
+.phead .av{width:64px;height:64px;font-size:26px;border:2.5px solid var(--ink)}
+.phead b{font:800 22px Unbounded,sans-serif;display:block;word-break:break-all}
+.phead span{color:var(--mute);font-weight:600;word-break:break-all}
+.pst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pst div{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:10px}
+.pst b{display:block;font:800 22px Unbounded,sans-serif}
+.pst span{font-size:12px;font-weight:700;color:var(--mute)}
+footer{background:var(--ink);color:#cfcfcf;padding:26px max(5vw,16px);font-size:14px;font-weight:600}
+footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){.flip,.btn{transition:none}html{scroll-behavior:auto}}
+@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}.steps,.road{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.free{grid-template-columns:minmax(0,1fr)}.stamp{width:150px;height:150px;justify-self:center}.stamp b{font-size:52px}.hero .top,.leit,.join .wrap{grid-template-columns:minmax(0,1fr)}.pain,.plans,.team{grid-template-columns:minmax(0,1fr)}nav .links{display:none}.plan.hot{transform:none}}
+@media(max-width:560px){.pst{grid-template-columns:1fr 1fr}.pst div:last-child{grid-column:1/-1}.gbox{padding:20px}.fbtn .btn{font-size:13px;padding:0 4px}.fbtn .btn svg{display:none}.boxes{gap:4px}.boxes div{font-size:10px;padding:6px 2px}.langs,.all{grid-template-columns:repeat(2,minmax(0,1fr))}.inrow{grid-template-columns:minmax(0,1fr)}.steps,.road{grid-template-columns:minmax(0,1fr)}.stair{height:220px;gap:6px}.stair span{font-size:11px}table{font-size:13px}th,td{padding:8px 6px}}
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="gbox">
+    <span class="logo"><i style="background:var(--ink);color:var(--y)">Z</i>Zukko</span>
+    <h2 id="gTitle">Xush kelibsiz!</h2>
+    <p id="gSub">Boshlash uchun ro'yxatdan o'ting. Bu bepul va 10 soniya oladi.</p>
+    <div class="gtabs" role="tablist">
+      <button type="button" role="tab" id="tReg" aria-selected="true">Ro'yxatdan o'tish</button>
+      <button type="button" role="tab" id="tLog" aria-selected="false">Kirish</button>
+    </div>
+    <form id="regForm" novalidate>
+      <label for="rUser">Username<input id="rUser" autocomplete="username" maxlength="20" placeholder="masalan, dilnoza_07"></label>
+      <span class="hint">3–20 belgi: lotin harflari, raqamlar, _ va nuqta</span>
+      <label for="rMail">Email<input id="rMail" type="email" autocomplete="email" placeholder="ism@gmail.com"></label>
+      <div class="gerr" id="rErr" role="alert"></div>
+      <button class="btn" type="submit">Ro'yxatdan o'tish</button>
+    </form>
+    <form id="logForm" novalidate hidden>
+      <label for="lId">Email yoki username<input id="lId" autocomplete="username" placeholder="ism@gmail.com"></label>
+      <div class="gerr" id="lErr" role="alert"></div>
+      <button class="btn b" type="submit">Kirish</button>
+    </form>
+    <span class="gnote">Ma'lumotlaringiz shu qurilmadagi brauzerda saqlanadi va sahifa yopilsa ham o'chmaydi.</span>
+  </div>
+</div>
+<nav>
+  <a class="logo" href="#top"><i>Z</i>Zukko</a>
+  <div class="links"><a href="#muammo">Muammo</a><a href="#qanday">Qanday ishlaydi</a><a href="#usul">Yodlash usuli</a><a href="#narx">Bepul</a><a href="#profil">Profil</a></div>
+  <a class="me" id="me" href="#profil" hidden><span class="av" id="meAv">?</span><b id="meName"></b></a>
+</nav>
+
+<header class="hero band" id="top">
+  <div class="in">
+    <div class="top">
+      <h1>Bilmagan so'zingizni yozing, <u>Zukko</u> yodlatadi</h1>
+      <div>
+        <p>Rus, ingliz, nemis va arab tillari uchun AI ustoz. So'zni yozasiz, tilni tanlaysiz: tarjimasi va talaffuzi chiqadi. So'ng kartochkalar yordamida so'zni butunlay yodlab olasiz.</p>
+        <div class="cta"><a class="btn" href="#sinash">Hozir sinab ko'rish</a><a class="btn w" href="#qanday">Qanday ishlaydi</a></div>
+      </div>
+    </div>
+
+    <div class="app" id="sinash">
+      <div class="box tr">
+        <div class="langs" id="langs" role="group" aria-label="Til tanlash"></div>
+        <form class="inrow" id="tf" style="padding:0">
+          <input id="w" autocomplete="off" placeholder="So'z yozing, masalan: kitob" aria-label="O'zbekcha so'z" value="kitob">
+          <button class="btn b" type="submit">Tarjima</button>
+        </form>
+        <div class="result" id="res" aria-live="polite"></div>
+        <div>
+          <div style="font-weight:800;margin-bottom:8px">Barcha 4 tilda</div>
+          <div class="all" id="all"></div>
+        </div>
+      </div>
+      <div class="box fc">
+        <div class="fhead"><b id="deckTitle">Mening lug'atim</b><span id="cnt">0 so'z</span></div>
+        <div id="cardwrap"></div>
+        <div class="fbtn" id="fbtn">
+          <button class="btn w" type="button" data-a="no">Bilmadim</button>
+          <button class="btn y" type="button" data-a="say"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8q3 4 0 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>Tinglash</button>
+          <button class="btn m" type="button" data-a="ok">Bildim</button>
+        </div>
+        <div class="boxes" id="boxes"></div>
+      </div>
+    </div>
+    <p class="note">Istalgan so'zni yozing: ko'p ishlatiladigan so'zlar ichki lug'atdan internetsiz chiqadi, qolganlari Google Tarjimon yoki Claude AI orqali onlayn tarjima qilinadi. Boshqa tilda yozsangiz ham bo'ladi, masalan «fire». Ovozni brauzeringiz o'qiydi; arab tili uchun kompyuterda arabcha ovoz o'rnatilgan bo'lishi kerak.</p>
+  </div>
+</header>
+
+<section class="band" id="muammo">
+  <div class="in">
+    <h2>So'zlarni yodlaymiz, bir haftadan keyin unutamiz</h2>
+    <p class="lead">Til o'rganuvchilar lug'atga qarab so'zni topadi, lekin uni qanday talaffuz qilishni bilmaydi va qachon takrorlash kerakligini eslamaydi. Natijada so'z tezda yodidan ko'tariladi.</p>
+    <div class="pain">
+      <div class="box"><b>4 til</b><p>o'zbekistonliklar eng ko'p o'rganadigan tillar: rus, ingliz, nemis (ish uchun) va arab (din va ta'lim uchun)</p></div>
+      <div class="box"><b>Talaffuz</b><p>qog'oz lug'at va ko'p ilovalar so'zni qanday o'qishni ko'rsatmaydi, ayniqsa arab tilida</p></div>
+      <div class="box"><b>Takrorlash</b><p>so'z esda qolishi uchun uni vaqti-vaqti bilan qaytarish kerak, buni o'zingiz kuzatib borish qiyin</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band how" id="qanday">
+  <div class="in">
+    <h2>To'rt qadamda yangi so'z</h2>
+    <p class="lead">O'zbek tilidan to'g'ridan-to'g'ri — rus tili orqali emas.</p>
+    <div class="steps">
+      <div class="st"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="18" width="52" height="28" rx="8" fill="#fff" stroke="#ffd23f" stroke-width="3"/><path d="M16 32h20" stroke="#141414" stroke-width="4" stroke-linecap="round"/><rect x="42" y="25" width="4" height="14" fill="#2f5bff"/></svg><h3>So'zni yozing</h3><p>O'zbekcha so'zni kiriting yoki ko'chirib qo'ying.</p></div>
+      <div class="st"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="16" cy="20" r="10" fill="#ff5a3c"/><circle cx="48" cy="20" r="10" fill="#2f5bff"/><circle cx="16" cy="46" r="10" fill="#ffd23f"/><circle cx="48" cy="46" r="10" fill="#2fd39b"/></svg><h3>Tilni tanlang</h3><p>Rus, ingliz, nemis yoki arab tilini tanlang — yoki to'rttasini birdan ko'ring.</p></div>
+      <div class="st"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 24v16h10l14 12V12L20 24z" fill="#ffd23f"/><path d="M42 22q8 10 0 20M48 16q14 16 0 32" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg><h3>Eshiting</h3><p>Tarjima va so'zning to'g'ri talaffuzi. Arabcha so'zlar lotincha o'qilishi bilan beriladi.</p></div>
+      <div class="st"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="10" width="38" height="46" rx="6" fill="#2fd39b" stroke="#fff" stroke-width="3" transform="rotate(8 33 33)"/><rect x="10" y="10" width="38" height="46" rx="6" fill="#fff" stroke="#ffd23f" stroke-width="3"/><path d="M20 34l6 6 12-14" stroke="#141414" stroke-width="4" fill="none" stroke-linecap="round"/></svg><h3>Yodlang</h3><p>So'z lug'atingizga tushadi va kartochka bo'lib kerakli vaqtda qaytib keladi.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="usul">
+  <div class="in leit">
+    <div>
+      <h2>Har bir so'z beshta qutidan o'tadi</h2>
+      <p class="lead">Zukko Leytner usulidan foydalanadi. Yangi so'z birinchi qutiga tushadi. «Bildim» desangiz, keyingi qutiga o'tadi va kamroq takrorlanadi. «Bilmadim» desangiz, birinchi qutiga qaytadi.</p>
+      <p class="lead">Shunday qilib vaqtingiz qiyin so'zlarga sarflanadi, yaxshi bilgan so'zlaringizga esa kam.</p>
+    </div>
+    <div class="stair">
+      <div style="height:30%;background:var(--red);color:#fff"><b>1</b><span>har kuni</span></div>
+      <div style="height:45%;background:var(--pink)"><b>2</b><span>2 kunda</span></div>
+      <div style="height:60%;background:var(--y)"><b>3</b><span>4 kunda</span></div>
+      <div style="height:78%;background:var(--sky)"><b>4</b><span>har hafta</span></div>
+      <div style="height:100%;background:var(--mint)"><b>5</b><span>yodlandi</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="narx" style="background:#fff;border-block:2.5px solid var(--ink)">
+  <div class="in">
+    <div class="free">
+      <div>
+        <h2>Hammasi bepul. Cheklov yo'q.</h2>
+        <p class="lead">Zukko'da obuna, pullik tarif yoki yashirin to'lov yo'q. Xohlagancha so'z tarjima qiling, eshiting va lug'atingizga qo'shing.</p>
+        <a class="btn" href="#sinash">Hozir boshlash</a>
+      </div>
+      <div class="stamp" aria-hidden="true"><b>0</b><span>so'm</span><i>har doim</i></div>
+    </div>
+    <div class="plans">
+      <div class="box plan"><h3>Cheksiz so'z</h3><p>Istalgan so'zni yozing — millionlab so'z va iboralar to'rt tilda tarjima qilinadi.</p></div>
+      <div class="box plan hot"><h3>Cheksiz lug'at</h3><p>Lug'atingizga xohlagancha so'z qo'shing, ular kartochka bo'lib yodlatiladi.</p></div>
+      <div class="box plan"><h3>Ro'yxatsiz</h3><p>Akkaunt ochish shart emas: saytni ochasiz va darhol o'rganishni boshlaysiz.</p></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Imkoniyat</th><th>Qog'oz lug'at</th><th>Umumiy tarjimon</th><th>Zukko</th></tr></thead>
+      <tbody>
+        <tr><td>O'zbek tilidan to'g'ridan-to'g'ri</td><td class="n">Ba'zan</td><td class="n">Ha</td><td class="y">Ha</td></tr>
+        <tr><td>Talaffuzni eshitish</td><td class="n">Yo'q</td><td class="n">Ha</td><td class="y">Ha</td></tr>
+        <tr><td>Arabcha o'qilishi lotinda</td><td class="n">Kam</td><td class="n">Yo'q</td><td class="y">Ha</td></tr>
+        <tr><td>So'zni saqlab, yodlatib borish</td><td class="n">Yo'q</td><td class="n">Yo'q</td><td class="y">Ha</td></tr>
+        <tr><td>Qachon takrorlashni eslatish</td><td class="n">Yo'q</td><td class="n">Yo'q</td><td class="y">Ha</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="yol">
+  <div class="in">
+    <h2>MVP'dan 10 000 o'quvchigacha</h2>
+    <div class="road">
+      <div class="box on"><span class="when">Dekabr 2026</span><h3>MVP</h3><ul><li>4 tilda tarjima va ovoz</li><li>Kartochkalar</li></ul></div>
+      <div class="box"><span class="when">Yanvar–mart 2027</span><h3>Telegram bot</h3><ul><li>So'zni botga yozish</li><li>Kunlik takrorlash xabari</li></ul></div>
+      <div class="box"><span class="when">Bahor 2027</span><h3>AI ustoz</h3><ul><li>Misol gaplar</li><li>Talaffuzni tekshirish</li></ul></div>
+      <div class="box"><span class="when">2027 oxiri</span><h3>Kengayish</h3><ul><li>O'quv markazlari</li><li>Koreys va turk tillari</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="jamoa" style="background:var(--y);border-top:2.5px solid var(--ink)">
+  <div class="in">
+    <h2>Jamoa</h2>
+    <p class="lead" style="color:var(--ink)">Biz ham tillarni o'rganyapmiz — Zukko'ni avvalo o'zimiz uchun yaratdik.</p>
+    <div class="team">
+      <div class="box mem"><i style="background:var(--pink)">A</i><b>Ism Familiya</b><span>Asoschi, dasturchi</span></div>
+      <div class="box mem"><i style="background:var(--sky)">B</i><b>Ism Familiya</b><span>Til metodikasi va kontent</span></div>
+      <div class="box mem"><i style="background:#c9f3e2">C</i><b>Ism Familiya</b><span>Marketing va o'quv markazlari</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band join" id="profil">
+  <div class="in prof">
+    <div>
+      <h2>Sizning profilingiz</h2>
+      <p class="lead">Lug'atingiz va yodlash natijalaringiz profilingizga saqlanadi. Sahifani yopib, ertaga qaytsangiz ham hammasi joyida bo'ladi.</p>
+      <a class="btn y" href="#sinash">So'z o'rganishni davom ettirish</a>
+    </div>
+    <div class="box pcard">
+      <div class="phead"><span class="av" id="pAv">?</span><div><b id="pUser">—</b><span id="pMail">—</span></div></div>
+      <div class="pst">
+        <div><b id="pWords">0</b><span>lug'atdagi so'z</span></div>
+        <div><b id="pDone">0</b><span>yodlangan</span></div>
+        <div><b id="pDate" style="font-size:14px">—</b><span>ro'yxatdan o'tgan</span></div>
+      </div>
+      <button class="btn w" type="button" id="logout">Chiqish</button>
+    </div>
+  </div>
+</section>
+
+<footer><div class="in"><span>© 2026 Zukko · CoddyCamp Start Up Arena 2026</span><span>Toshkent, O'zbekiston</span></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=[{k:'en',n:'Ingliz',c:'EN',bg:'#cfe0ff',tts:'en-US'},{k:'ru',n:'Rus',c:'RU',bg:'#ffb3d1',tts:'ru-RU'},{k:'de',n:'Nemis',c:'DE',bg:'#ffd23f',tts:'de-DE'},{k:'ar',n:'Arab',c:'AR',bg:'#2fd39b',tts:'ar-SA'}];
+// uz | en | ru | de | ar | arabcha o'qilishi
+const RAW=`kitob|book|книга|das Buch|كِتَاب|kitāb
+suv|water|вода|das Wasser|مَاء|māʼ
+non|bread|хлеб|das Brot|خُبْز|khubz
+uy|house|дом|das Haus|بَيْت|bayt
+maktab|school|школа|die Schule|مَدْرَسَة|madrasa
+do'st|friend|друг|der Freund|صَدِيق|ṣadīq
+ona|mother|мать|die Mutter|أُمّ|umm
+ota|father|отец|der Vater|أَب|ab
+quyosh|sun|солнце|die Sonne|شَمْس|shams
+oy|moon|луна|der Mond|قَمَر|qamar
+kun|day|день|der Tag|يَوْم|yawm
+tun|night|ночь|die Nacht|لَيْل|layl
+ish|work|работа|die Arbeit|عَمَل|ʻamal
+til|language|язык|die Sprache|لُغَة|lugha
+so'z|word|слово|das Wort|كَلِمَة|kalima
+ilm|knowledge|знание|das Wissen|عِلْم|ʻilm
+vaqt|time|время|die Zeit|وَقْت|waqt
+yo'l|road|дорога|der Weg|طَرِيق|ṭarīq
+shahar|city|город|die Stadt|مَدِينَة|madīna
+olma|apple|яблоко|der Apfel|تُفَّاحَة|tuffāḥa
+gul|flower|цветок|die Blume|زَهْرَة|zahra
+qalam|pen|ручка|der Stift|قَلَم|qalam
+eshik|door|дверь|die Tür|بَاب|bāb
+salom|hello|привет|hallo|مَرْحَبًا|marḥaban
+rahmat|thank you|спасибо|danke|شُكْرًا|shukran
+ha|yes|да|ja|نَعَم|naʻam
+yo'q|no|нет|nein|لَا|lā
+katta|big|большой|groß|كَبِير|kabīr
+kichik|small|маленький|klein|صَغِير|ṣaghīr
+yaxshi|good|хороший|gut|جَيِّد|jayyid
+chiroyli|beautiful|красивый|schön|جَمِيل|jamīl
+o'qimoq|to read|читать|lesen|قَرَأَ|qaraʼa
+yozmoq|to write|писать|schreiben|كَتَبَ|kataba
+bormoq|to go|идти|gehen|ذَهَبَ|dhahaba
+sevmoq|to love|любить|lieben|أَحَبَّ|aḥabba
+yemoq|to eat|есть|essen|أَكَلَ|akala
+ichmoq|to drink|пить|trinken|شَرِبَ|shariba
+oila|family|семья|die Familie|عَائِلَة|ʻāʼila
+bola|child|ребёнок|das Kind|طِفْل|ṭifl
+yurak|heart|сердце|das Herz|قَلْب|qalb
+mushuk|cat|кошка|die Katze|قِطَّة|qiṭṭa
+it|dog|собака|der Hund|كَلْب|kalb`;
+const norm=s=>s.trim().toLowerCase().replace(/[ʻʼ‘’`´]/g,"'");
+const DICT={};
+for(const r of RAW.split('\n')){const [uz,en,ru,de,ar,tr]=r.split('|');DICT[uz]={en,ru,de,ar,tr}}
+const REV={};
+for(const [uz,v] of Object.entries(DICT))for(const k of ['en','ru','de'])REV[norm(v[k].replace(/^(der|die|das) /,''))]=uz;
+let lang='en',cur=null;
+
+/* ovoz */
+let voices=[];
+const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(_){}};
+if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+function speak(text,lk,onErr){
+  if(!('speechSynthesis' in window)){onErr&&onErr('Brauzeringiz ovozni qo\'llamaydi.');return}
+  const t=L.find(x=>x.k===lk).tts,v=voices.find(x=>x.lang.replace('_','-').toLowerCase().startsWith(lk));
+  if(!v&&voices.length&&onErr)onErr(`Kompyuteringizda ${L.find(x=>x.k===lk).n.toLowerCase()} tili ovozi topilmadi. Windows sozlamalari → Vaqt va til → Nutq orqali qo'shing.`);
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=t;if(v)u.voice=v;u.rate=.85;speechSynthesis.speak(u);
+}
+
+/* lug'atim (Leytner) */
+/* Saqlash: brauzerning localStorage xotirasi. Sahifa yopilsa ham, kompyuter o'chsa ham ma'lumot qoladi.
+   zukko-users        -> [{username, email, created}]   barcha ro'yxatdan o'tganlar
+   zukko-current      -> "email"                         hozir kirgan foydalanuvchi
+   zukko-lugat:<email>-> [{uz, l, t, r, b}]              har bir foydalanuvchining o'z lug'ati */
+const mem={};
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v==null?(k in mem?mem[k]:d):JSON.parse(v)}catch(_){return k in mem?mem[k]:d}},
+  set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}},
+  del(k){delete mem[k];try{localStorage.removeItem(k)}catch(_){}}
+};
+const STARTER=()=>[{uz:'kitob',l:'en',t:'book',b:1},{uz:'salom',l:'ru',t:'привет',b:1},{uz:'olma',l:'de',t:'der Apfel',b:1},{uz:'rahmat',l:'ar',t:'شُكْرًا',r:'shukran',b:1}];
+let user=null,deck=[];
+const deckKey=()=>'zukko-lugat:'+(user?user.email:'');
+const save=()=>{if(user)store.set(deckKey(),deck);renderProfile()};
+let ci=0,flipped=false;
+const pick=()=>{if(!deck.length)return -1;const min=Math.min(...deck.map(d=>d.b));const c=deck.map((d,i)=>[d,i]).filter(([d])=>d.b===min&&d.b<5);if(!c.length)return deck.findIndex(d=>d.b===5);return c[Math.floor(Math.random()*c.length)][1]};
+
+function renderLangs(){$('langs').innerHTML=L.map(x=>`<button type="button" class="lang" data-l="${x.k}" aria-pressed="${x.k===lang}"><i style="background:${x.bg};color:#141414">${x.c}</i>${x.n}</button>`).join('')}
+function renderRes(){
+  const r=$('res');
+  if(!cur){r.innerHTML='<p class="msg">So\'z yozing va «Tarjima»ni bosing.</p>';$('all').innerHTML='';return}
+  if(cur.err){r.innerHTML=`<p class="msg err">${esc(cur.err)}</p>`;$('all').innerHTML='';return}
+  const Lx=L.find(x=>x.k===cur.l),isAr=cur.l==='ar',it=cur.all[cur.l]||{t:'—'},inDeck=deck.some(d=>d.uz===cur.uz&&d.l===cur.l);
+  r.innerHTML=`<div class="rtop"><span class="from">«${esc(cur.uz)}» → ${Lx.n} tili · ${esc(cur.src)}</span><span class="tag" style="font:800 12px Unbounded,sans-serif;border:2px solid #141414;border-radius:999px;padding:3px 10px;background:${Lx.bg}">${Lx.c}</span></div>
+  <div class="word${isAr?' ar':''}" lang="${cur.l}">${esc(it.t)}</div>${it.r?`<div class="read">O'qilishi: ${esc(it.r)}</div>`:''}
+  <p class="msg" id="vmsg"></p>
+  <div class="ract"><button class="btn y" type="button" id="say"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8q3 4 0 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>Eshitish</button><button class="btn m" type="button" id="add" ${inDeck?'disabled':''}>${inDeck?'Lug\'atda bor':'+ Lug\'atga qo\'shish'}</button></div>`;
+  $('all').innerHTML=L.map(x=>{const v=cur.all[x.k];return `<button type="button" class="mini" data-l="${x.k}"><small>${x.c}</small><span class="${x.k==='ar'?'ar':''}">${v?esc(v.t):'…'}</span></button>`}).join('');
+}
+
+/* Tarjima manbalari: 1) ichki lug'at  2) Google Tarjimon (fayl sifatida ochilganda)  3) Claude AI (claude.ai havolasida) */
+const CACHE_KEY='zukko-tarjima';
+let cache={};
+try{cache=JSON.parse(localStorage.getItem(CACHE_KEY)||'{}')||{}}catch(_){cache={}}
+const keepCache=()=>{try{const k=Object.keys(cache);if(k.length>500)delete cache[k[0]];localStorage.setItem(CACHE_KEY,JSON.stringify(cache))}catch(_){}};
+const timeout=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
+async function gt(text,sl,tl){
+  const u='https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&dt=rm&sl='+sl+'&tl='+tl+'&q='+encodeURIComponent(text);
+  let j;
+  for(let a=0;a<2&&!j;a++){try{j=await (await fetch(u,{signal:timeout(6000)})).json()}catch(e){if(a)throw e;await new Promise(r=>setTimeout(r,500))}}
+  const parts=j[0]||[];
+  const t=parts.filter(p=>p&&typeof p[0]==='string').map(p=>p[0]).join('').trim();
+  const rm=parts.find(p=>p&&p[0]==null&&p[2]);
+  if(!t)throw new Error('bo\'sh');
+  return {t,r:tl==='ar'&&rm?rm[2]:'',src:j[2]||sl};
+}
+async function viaGoogle(text){
+  // so'rovlar ketma-ket: Google bir vaqtdagi ko'p so'rovni bloklaydi
+  const first=await gt(text,'auto','en'),src=first.src||'uz';
+  const all={en:{t:first.t}};
+  const uz=src==='uz'?text:(await gt(text,src,'uz')).t;
+  for(const x of L){
+    if(x.k==='en'&&src!=='en')continue;
+    if(x.k===src){all[x.k]={t:text};continue}
+    const v=await gt(text,src,x.k);all[x.k]={t:v.t,r:v.r};
+  }
+  // noaniq artikllarni olib tashlaymiz: "a tree" -> "tree", "ein Baum" -> "Baum"
+  if(all.en&&text.trim().split(/\s+/).length===1){all.en.t=all.en.t.replace(/^(a|an) /i,'');if(all.de)all.de.t=all.de.t.replace(/^(ein|eine) /i,'')}
+  // Google tanimagan so'zni o'zgartirmasdan qaytaradi: bunday so'z yo'q
+  if(['en','de'].every(k=>norm(all[k].t)===norm(text))&&!/[а-яё]/i.test(all.ru.t)){const e=new Error('topilmadi');e.nf=true;throw e}
+  return {uz,all,src:'Google Tarjimon'};
+}
+let samp;
+async function viaClaude(text){
+  if(samp===undefined)samp=window.claude&&window.claude.use?await window.claude.use('sample'):null;
+  if(!samp)throw new Error('yo\'q');
+  const prompt=`Sen til o'qituvchisisan. Foydalanuvchi so'z yozdi: "${text.replace(/"/g,"'")}". Bu so'z odatda o'zbekcha; boshqa tilda bo'lsa, avval uning o'zbekcha ma'nosini top.
+Faqat shu JSON'ni qaytar, boshqa hech narsa yozma:
+{"uz":"o'zbekcha so'z (lotin yozuvida)","en":"inglizcha tarjima","ru":"ruscha tarjima","de":"nemischa tarjima, ot bo'lsa artikli bilan (der/die/das)","ar":"arabcha tarjima harakatlari bilan","ar_r":"arabcha so'zning lotincha o'qilishi"}
+Agar bunday so'z mavjud bo'lmasa: {"error":"topilmadi"}`;
+  const j=await samp.json(prompt,{modelTier:'quick'});
+  if(!j||j.error||!j.en){const e=new Error('topilmadi');e.nf=!!(j&&j.error);throw e}
+  return {uz:String(j.uz||text),all:{en:{t:String(j.en)},ru:{t:String(j.ru)},de:{t:String(j.de)},ar:{t:String(j.ar),r:String(j.ar_r||'')}},src:'Claude AI'};
+}
+let reqN=0;
+async function translate(){
+  const raw=$('w').value.trim(),q=norm(raw),my=++reqN;
+  if(!q){cur={err:'Avval so\'z yozing.'};renderRes();return}
+  const uz=DICT[q]?q:REV[q];
+  if(uz){const d=DICT[uz];cur={uz,l:lang,src:'ichki lug\'at',all:{en:{t:d.en},ru:{t:d.ru},de:{t:d.de},ar:{t:d.ar,r:d.tr}}};renderRes();return}
+  if(cache[q]){cur={...cache[q],l:lang};renderRes();return}
+  $('res').innerHTML='<p class="msg">Tarjima qilinyapti…</p>';$('all').innerHTML='';
+  let got=null,nf=false;
+  for(const fn of [viaGoogle,viaClaude]){try{got=await fn(raw);break}catch(e){if(e&&e.nf)nf=true}}
+  if(my!==reqN)return;
+  if(got){cache[q]=got;keepCache();cur={...got,l:lang}}
+  else cur={err:nf?`«${raw}» degan so'z topilmadi. Imlosini tekshirib, qaytadan yozing.`:`«${raw}» tarjima qilinmadi. Internet ulanishini tekshiring va qaytadan urinib ko'ring.`};
+  renderRes();
+}
+function renderDeck(){
+  $('cnt').textContent=deck.length+' so\'z';
+  const box=[1,2,3,4,5].map(n=>deck.filter(d=>d.b===n).length);
+  $('boxes').innerHTML=box.map((n,i)=>`<div><b>${n}</b>${i===4?'yodlandi':(i+1)+'-quti'}</div>`).join('');
+  const w=$('cardwrap');ci=ci>=0&&deck[ci]?ci:pick();
+  const btns=[...$('fbtn').children];
+  if(ci<0){w.innerHTML='<div class="empty">Lug\'atingiz bo\'sh. Chapda so\'zni tarjima qilib, «Lug\'atga qo\'shish»ni bosing.</div>';btns.forEach(b=>b.disabled=true);return}
+  btns.forEach(b=>b.disabled=false);
+  const d=deck[ci],Lx=L.find(x=>x.k===d.l);
+  w.innerHTML=`<button type="button" class="card${flipped?' on':''}" id="card" aria-label="Kartochkani aylantirish"><div class="flip"><div class="face"><span class="tag" style="background:${Lx.bg}">${Lx.n} tili</span><div class="w${d.l==='ar'?' ar':''}">${esc(d.t)}</div>${d.r?`<small>${esc(d.r)}</small>`:''}<small>Ma'nosini eslang, so'ng bosing</small></div><div class="face back"><span class="tag">O'zbekcha</span><div class="w">${esc(d.uz)}</div><small>${d.b}-qutida</small></div></div></button>`;
+}
+function grade(ok){
+  if(ci<0)return;const d=deck[ci];d.b=ok?Math.min(5,d.b+1):1;save();flipped=false;
+  const prev=ci;ci=pick();if(deck.length>1&&ci===prev){const o=deck.map((_,i)=>i).filter(i=>i!==prev&&deck[i].b<5);if(o.length)ci=o[0]}
+  renderDeck();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.classList.contains('lang')){lang=t.dataset.l;renderLangs();if(cur&&!cur.err){cur.l=lang;renderRes()}return}
+  if(t.classList.contains('mini')){if(!cur||!cur.all[t.dataset.l])return;lang=t.dataset.l;renderLangs();cur.l=lang;renderRes();speak(cur.all[lang].t,lang,m=>{const v=$('vmsg');if(v)v.textContent=m});return}
+  if(t.id==='say'){speak(cur.all[cur.l].t,cur.l,m=>{$('vmsg').textContent=m});return}
+  if(t.id==='add'){const it=cur.all[cur.l];deck.unshift({uz:cur.uz,l:cur.l,t:it.t,r:it.r||'',b:1});save();ci=0;flipped=false;renderDeck();renderRes();return}
+  if(t.id==='card'){flipped=!flipped;t.classList.toggle('on',flipped);return}
+  if(t.dataset.a==='say'&&ci>=0){speak(deck[ci].t,deck[ci].l);return}
+  if(t.dataset.a==='ok')grade(true);
+  if(t.dataset.a==='no')grade(false);
+});
+$('tf').addEventListener('submit',e=>{e.preventDefault();translate()});
+renderLangs();translate();
+
+/* Ro'yxatdan o'tish va kirish */
+const USER_RE=/^[a-zA-Z0-9_.]{3,20}$/,MAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const users=()=>{const u=store.get('zukko-users',[]);return Array.isArray(u)?u:[]};
+function renderProfile(){
+  if(!user)return;
+  const ini=user.username[0].toUpperCase();
+  $('meAv').textContent=$('pAv').textContent=ini;
+  $('meName').textContent='@'+user.username;
+  $('pUser').textContent='@'+user.username;$('pMail').textContent=user.email;
+  $('pWords').textContent=deck.length;$('pDone').textContent=deck.filter(d=>d.b===5).length;
+  $('pDate').textContent=user.created;
+  $('deckTitle').textContent='@'+user.username+' lug\'ati';
+}
+function enter(u){
+  user=u;store.set('zukko-current',u.email);
+  let d=store.get(deckKey(),null);
+  if(!Array.isArray(d)){
+    const old=store.get('zukko-lugat',null);   // oldingi versiyadagi lug'atni yo'qotmaymiz
+    d=Array.isArray(old)&&old.length?old:STARTER();
+    if(old)store.del('zukko-lugat');
+    store.set(deckKey(),d);
+  }
+  deck=d;ci=0;flipped=false;
+  $('gate').hidden=true;document.body.classList.remove('locked');$('me').hidden=false;
+  renderDeck();renderProfile();renderRes();
+}
+function showGate(tab){
+  $('gate').hidden=false;document.body.classList.add('locked');$('me').hidden=true;
+  setTab(tab||'reg');
+}
+function setTab(t){
+  const reg=t==='reg';
+  $('tReg').setAttribute('aria-selected',reg);$('tLog').setAttribute('aria-selected',!reg);
+  $('regForm').hidden=!reg;$('logForm').hidden=reg;
+  $('gTitle').textContent=reg?'Xush kelibsiz!':'Qaytganingizdan xursandmiz!';
+  $('gSub').textContent=reg?'Boshlash uchun ro\'yxatdan o\'ting. Bu bepul va 10 soniya oladi.':'Ro\'yxatdan o\'tgan email yoki username\'ingizni kiriting.';
+  $('rErr').textContent=$('lErr').textContent='';
+  for(const id of ['rUser','rMail','lId'])$(id).removeAttribute('aria-invalid');
+  setTimeout(()=>(reg?$('rUser'):$('lId')).focus(),50);
+}
+$('tReg').addEventListener('click',()=>setTab('reg'));
+$('tLog').addEventListener('click',()=>setTab('log'));
+const bad=(inp,box,msg)=>{inp.setAttribute('aria-invalid','true');$(box).textContent=msg;inp.focus();return false};
+for(const id of ['rUser','rMail','lId'])$(id).addEventListener('input',e=>e.target.removeAttribute('aria-invalid'));
+$('regForm').addEventListener('submit',e=>{
+  e.preventDefault();$('rErr').textContent='';
+  const un=$('rUser').value.trim().replace(/^@/,''),em=$('rMail').value.trim().toLowerCase(),list=users();
+  if(!USER_RE.test(un))return bad($('rUser'),'rErr','Username 3–20 belgidan iborat bo\'lsin: lotin harflari, raqamlar, _ yoki nuqta.');
+  if(list.some(u=>u.username.toLowerCase()===un.toLowerCase()))return bad($('rUser'),'rErr','Bu username band. Boshqasini tanlang.');
+  if(!MAIL_RE.test(em))return bad($('rMail'),'rErr','Email noto\'g\'ri. Masalan: ism@gmail.com');
+  if(list.some(u=>u.email===em))return bad($('rMail'),'rErr','Bu email bilan allaqachon ro\'yxatdan o\'tilgan. «Kirish» bo\'limidan kiring.');
+  const d=new Date(),u={username:un,email:em,created:String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()};
+  list.push(u);
+  if(!store.set('zukko-users',list))$('rErr').textContent='Diqqat: brauzer xotirasi yopiq, ma\'lumot faqat sahifa ochiqligida saqlanadi.';
+  e.target.reset();enter(u);
+});
+$('logForm').addEventListener('submit',e=>{
+  e.preventDefault();$('lErr').textContent='';
+  const v=$('lId').value.trim().replace(/^@/,'').toLowerCase();
+  if(!v)return bad($('lId'),'lErr','Email yoki username kiriting.');
+  const u=users().find(x=>x.email===v||x.username.toLowerCase()===v);
+  if(!u)return bad($('lId'),'lErr','Bunday foydalanuvchi topilmadi. Avval ro\'yxatdan o\'ting.');
+  e.target.reset();enter(u);
+});
+$('logout').addEventListener('click',()=>{store.del('zukko-current');user=null;deck=[];scrollTo(0,0);showGate('log')});
+{
+  const cur=store.get('zukko-current',null),u=users().find(x=>x.email===cur);
+  if(u)enter(u);else showGate(users().length?'log':'reg');
+}
+}
+</script>
+</body>
+</html>
