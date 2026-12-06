@@ -1,3 +1,6 @@
 eski-qatorsiz/
 .vercel
 node_modules/
+
+.vercel
+.env*

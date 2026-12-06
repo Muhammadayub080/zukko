@@ -835,7 +835,9 @@ $('logout').addEventListener('click',()=>{
   store.del('zukko-current');user=null;deck=[];scrollTo(0,0);showGate('log');
 });
 /* Google bilan kirish: Supabase Google oynasini ochadi, qaytishda kalitlar manzil oxirida (#access_token=...) keladi */
-$('gGoogle').hidden=$('gOr').hidden=!sbOn();
+// tugma faqat Supabase'da Google yoqilgan bo'lsa ko'rinadi — aks holda bosgan odam xato sahifasiga tushib qoladi
+$('gGoogle').hidden=$('gOr').hidden=true;
+if(sbOn())sb('settings').then(r=>{if(r.ok&&r.j.external&&r.j.external.google)$('gGoogle').hidden=$('gOr').hidden=false}).catch(()=>{});
 $('gGoogle').addEventListener('click',()=>{
   if(location.protocol==='file:'){$('gErr').textContent='Google bilan kirish sayt internet manzilida (Vercel) ochilganda ishlaydi. Hozircha email va parol bilan kiring.';return}
   location.href=SB_URL.replace(/\/$/,'')+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname);
