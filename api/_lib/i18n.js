@@ -1,0 +1,81 @@
+// Bot matnlari: o'zbek, rus, ingliz
+export const LANGS = { uz: "🇺🇿 O'zbekcha", ru: '🇷🇺 Русский', en: '🇬🇧 English' };
+
+const T = {
+  uz: {
+    chooseLang: '🌐 Tilni tanlang:',
+    langSaved: "✅ Til saqlandi: O'zbekcha",
+    welcome: (n) => `Salom, ${n}! 👋\n\n<b>Zukko</b> — so'z yodlash ustozi.\nSaytga kirish uchun pastdagi <b>«🔐 Login»</b> tugmasini bosing.`,
+    login: '🔐 Login',
+    getCode: '🔑 Yangi kod olish',
+    welcomeBack: (n) => `Qaytganingizdan xursandmiz, ${n}! 👋\n\nRaqamingiz saqlangan — hech narsa kiritish shart emas.\nPastdagi <b>«🔑 Yangi kod olish»</b> tugmasini bosing.`,
+    askPhone: '📱 Telefon raqamingizni yuboring — pastdagi <b>«📱 Raqamni yuborish»</b> tugmasini bosing.\n\nBot sizga <b>6 xonali kod</b> beradi.',
+    sendPhone: '📱 Raqamni yuborish',
+    typedPhone: "🔒 Xavfsizlik uchun raqamni qo'lda yozmang — pastdagi <b>«📱 Raqamni yuborish»</b> tugmasini bosing. Shunda Telegram raqam sizniki ekanini tasdiqlaydi.",
+    notOwn: "Faqat <b>o'zingizning</b> raqamingizni yuboring.",
+    badPhone: "Raqamni o'qib bo'lmadi. Qaytadan urinib ko'ring.",
+    phoneOk: (p) => `✅ Raqam tasdiqlandi: <b>+${p}</b>`,
+    code: (c, t) => `🔐 <b>Zukko</b> — kirish kodi:\n\n<code>${c}</code>\n\nKodni saytdagi <b>«Telegram orqali kirish»</b> oynasiga kiriting.\n⏱ <b>6 daqiqa</b> amal qiladi (<b>${t}</b> gacha).\n\n⚠️ Kodni hech kimga bermang.`,
+    newCode: '🔄 Yangi kod',
+    refreshed: '✅ Yangi kod — 6 daqiqa amal qiladi.',
+    cancelled: '❌ Bu kod bekor qilingan.',
+    used: "✅ Kod ishlatildi — Zukko'ga kirdingiz.",
+    needLogin: 'Avval «🔐 Login» tugmasini bosing.',
+    settings: '⚙️ Sozlamalar\n\nTilni almashtirish:',
+    newChat: '🆕 Yangi suhbat boshlandi. Eski kodlar bekor qilindi.',
+    menu: { start: 'Boshlash', login: 'Saytga kirish kodi', settings: 'Sozlamalar (til)', newchat: 'Yangi suhbat' },
+  },
+  ru: {
+    chooseLang: '🌐 Выберите язык:',
+    langSaved: '✅ Язык сохранён: Русский',
+    welcome: (n) => `Привет, ${n}! 👋\n\n<b>Zukko</b> — помощник для запоминания слов.\nЧтобы войти на сайт, нажмите <b>«🔐 Войти»</b> ниже.`,
+    login: '🔐 Войти',
+    getCode: '🔑 Получить новый код',
+    welcomeBack: (n) => `С возвращением, ${n}! 👋\n\nВаш номер сохранён — ничего вводить не нужно.\nНажмите <b>«🔑 Получить новый код»</b> ниже.`,
+    askPhone: '📱 Отправьте свой номер — нажмите кнопку <b>«📱 Отправить номер»</b> ниже.\n\nБот пришлёт <b>6-значный код</b>.',
+    sendPhone: '📱 Отправить номер',
+    typedPhone: '🔒 В целях безопасности не вводите номер вручную — нажмите <b>«📱 Отправить номер»</b>. Так Telegram подтвердит, что номер ваш.',
+    notOwn: 'Отправьте, пожалуйста, <b>свой</b> номер.',
+    badPhone: 'Не удалось прочитать номер. Попробуйте ещё раз.',
+    phoneOk: (p) => `✅ Номер подтверждён: <b>+${p}</b>`,
+    code: (c, t) => `🔐 <b>Zukko</b> — код для входа:\n\n<code>${c}</code>\n\nВведите код на сайте в окне <b>«Войти через Telegram»</b>.\n⏱ Действует <b>6 минут</b> (до <b>${t}</b>).\n\n⚠️ Никому не сообщайте код.`,
+    newCode: '🔄 Новый код',
+    refreshed: '✅ Новый код — действует 6 минут.',
+    cancelled: '❌ Этот код отменён.',
+    used: '✅ Код использован — вы вошли в Zukko.',
+    needLogin: 'Сначала нажмите «🔐 Войти».',
+    settings: '⚙️ Настройки\n\nСменить язык:',
+    newChat: '🆕 Новый чат начат. Старые коды отменены.',
+    menu: { start: 'Начать', login: 'Код для входа на сайт', settings: 'Настройки (язык)', newchat: 'Новый чат' },
+  },
+  en: {
+    chooseLang: '🌐 Choose your language:',
+    langSaved: '✅ Language saved: English',
+    welcome: (n) => `Hi, ${n}! 👋\n\n<b>Zukko</b> — your word-learning tutor.\nTo sign in to the website, tap <b>«🔐 Login»</b> below.`,
+    login: '🔐 Login',
+    getCode: '🔑 Get a new code',
+    welcomeBack: (n) => `Welcome back, ${n}! 👋\n\nYour number is saved — nothing to enter.\nTap <b>«🔑 Get a new code»</b> below.`,
+    askPhone: '📱 Share your phone number — tap <b>«📱 Share number»</b> below.\n\nThe bot will send you a <b>6-digit code</b>.',
+    sendPhone: '📱 Share number',
+    typedPhone: "🔒 For security, don't type the number — tap <b>«📱 Share number»</b> so Telegram confirms it's yours.",
+    notOwn: 'Please share <b>your own</b> number.',
+    badPhone: "Couldn't read the number. Please try again.",
+    phoneOk: (p) => `✅ Number confirmed: <b>+${p}</b>`,
+    code: (c, t) => `🔐 <b>Zukko</b> — sign-in code:\n\n<code>${c}</code>\n\nEnter it on the website in the <b>«Sign in with Telegram»</b> window.\n⏱ Valid for <b>6 minutes</b> (until <b>${t}</b>).\n\n⚠️ Never share this code.`,
+    newCode: '🔄 New code',
+    refreshed: '✅ New code — valid for 6 minutes.',
+    cancelled: '❌ This code was cancelled.',
+    used: "✅ Code used — you're signed in to Zukko.",
+    needLogin: 'Tap «🔐 Login» first.',
+    settings: '⚙️ Settings\n\nChange language:',
+    newChat: '🆕 New chat started. Old codes were cancelled.',
+    menu: { start: 'Start', login: 'Website sign-in code', settings: 'Settings (language)', newchat: 'New chat' },
+  },
+};
+export const t = (lang) => T[lang] || T.uz;
+// «🔐 Login» tugmasi qaysi tilda bosilgan bo'lsa ham taniymiz
+export const isLoginText = (s) => Object.values(T).some((x) => x.login === s);
+// «🔑 Yangi kod olish» tugmasi (istalgan tilda)
+export const isCodeText = (s) => Object.values(T).some((x) => x.getCode === s);
+// ☰ menyu buyruqlari (har bir til uchun)
+export const commandsFor = (lang) => Object.entries(t(lang).menu).map(([command, description]) => ({ command, description }));

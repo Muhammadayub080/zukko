@@ -1,3 +1,7 @@
 eski-qatorsiz
 node_modules
 .git
+dev-server.mjs
+supabase
+.env.example
+.data
