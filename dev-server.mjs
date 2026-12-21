@@ -1,0 +1,82 @@
+// Lokal ishga tushirish: sayt + /api funksiyalari (Vercel'dagidek). `npm run dev`
+// Botni lokal sinash: .env.local ichida TG_POLLING=1 — webhook o'rniga Telegram'dan o'zi so'rab turadi.
+// DIQQAT: TG_POLLING botning Vercel'dagi webhook'ini o'chiradi; tugatgach saytda /api/tg/setup?key=... ni qayta oching.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+for (const f of ['.env', '.env.local']) {
+  const p = path.join(ROOT, f);
+  if (!fs.existsSync(p)) continue;
+  for (const line of fs.readFileSync(p, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*"?(.*?)"?\s*$/);
+    if (m && !(m[1] in process.env)) process.env[m[1]] = m[2];
+  }
+}
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
+
+function wrapRes(res) {
+  res.status = (c) => { res.statusCode = c; return res; };
+  res.json = (o) => { res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(o)); return res; };
+  return res;
+}
+async function api(req, res, name) {
+  const file = path.join(ROOT, 'api', name + '.js');
+  if (!/^[a-z0-9/-]+$/i.test(name) || !fs.existsSync(file)) return wrapRes(res).status(404).json({ error: 'topilmadi' });
+  let raw = '';
+  for await (const c of req) raw += c;
+  try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = raw; }
+  try {
+    const mod = await import(pathToFileURL(file).href);
+    await mod.default(req, wrapRes(res));
+  } catch (e) {
+    // bitta funksiyadagi xato butun serverni yiqitmasin
+    console.error(`/api/${name}:`, e);
+    if (!res.headersSent) wrapRes(res).status(500).json({ error: 'Serverda xatolik.' });
+  }
+}
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  if (url.pathname.startsWith('/api/')) return api(req, res, url.pathname.slice(5).replace(/\/$/, ''));
+  const rel = decodeURIComponent(url.pathname);
+  // maxfiy va server fayllari berilmaydi
+  if (/(^|\/)(\.|api\/|supabase\/|node_modules\/|eski-qatorsiz\/)|\.mjs$/.test(rel.slice(1))) { res.statusCode = 404; return res.end('404'); }
+  let p = path.join(ROOT, rel);
+  if (!p.startsWith(ROOT)) { res.statusCode = 404; return res.end('404'); }
+  if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
+  if (!fs.existsSync(p)) { res.statusCode = 404; return res.end('404'); }
+  res.setHeader('Content-Type', TYPES[path.extname(p)] || 'application/octet-stream');
+  res.setHeader('Cache-Control', 'no-store');
+  fs.createReadStream(p).pipe(res);
+});
+
+let port = +(process.env.PORT || 5500);
+server.on('error', (e) => { if (e.code === 'EADDRINUSE' && port < 5510) server.listen(++port); else throw e; });
+server.on('listening', () => console.log(`Zukko: http://localhost:${port}`));
+server.listen(port);
+
+/* ---- Lokal bot: Telegram'dan yangilanishlarni o'zi oladi ---- */
+if (process.env.TG_POLLING === '1' && process.env.TELEGRAM_BOT_TOKEN) {
+  const T = (m, b) => fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${m}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }).then((r) => r.json());
+  const { default: hook } = await import(pathToFileURL(path.join(ROOT, 'api/tg/webhook.js')).href);
+  await T('deleteWebhook');
+  const { setupMenu } = await import(pathToFileURL(path.join(ROOT, 'api/_lib/tg.js')).href);
+  await setupMenu().catch((e) => console.error('menyu:', e.message));
+  console.log(`Bot lokal rejimda ishlayapti (polling)${process.env.SUPABASE_SERVICE_ROLE_KEY ? '' : ' — Supabase kaliti yo\'q: kodlar server xotirasida'}.`);
+  let offset = 0;
+  for (;;) {
+    try {
+      const j = await T('getUpdates', { offset, timeout: 30, allowed_updates: ['message', 'callback_query'] });
+      for (const u of j.result || []) {
+        offset = u.update_id + 1;
+        // faqat turi yoziladi (raqam/ism logga tushmaydi)
+        const kind = u.callback_query ? `tugma: ${u.callback_query.data}` : u.message && u.message.contact ? 'raqam yuborildi' : u.message && u.message.text ? `xabar: ${u.message.text.startsWith('/') ? u.message.text.split(' ')[0] : 'matn'}` : 'boshqa';
+        console.log(`bot ← ${kind}`);
+        const res = wrapRes({ statusCode: 200, setHeader() {}, end() {} });
+        await hook({ method: 'POST', headers: { 'x-telegram-bot-api-secret-token': process.env.TELEGRAM_WEBHOOK_SECRET }, body: u }, res);
+      }
+    } catch (e) { console.error('polling (internet?):', e.cause ? e.cause.code || e.cause.message : e.message, '— 3 soniyadan keyin qayta urinaman'); await new Promise((r) => setTimeout(r, 3000)); }
+  }
+}
