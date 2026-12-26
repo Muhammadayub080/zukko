@@ -64,6 +64,16 @@ export const store = {
     if (!useDb()) { const u = { chat_id: chat, ...(mem.users.get(chat) || {}), ...patch }; mem.users.set(chat, u); persist(); return u; }
     return (await rest('tg_users?on_conflict=chat_id', { method: 'POST', body: { chat_id: chat, ...patch, updated_at: iso(Date.now()) }, prefer: 'resolution=merge-duplicates,return=representation' }))[0];
   },
+  // saytdagi raqam (998…) bo'yicha Telegram foydalanuvchisi
+  async byPhone(phone) {
+    if (!useDb()) return [...mem.users.values()].find((u) => u.phone === phone) || null;
+    return (await rest(`tg_users?phone=eq.${phone}&select=*&order=updated_at.desc&limit=1`))[0] || null;
+  },
+  // 19:00 eslatmasi uchun: yodlangan so'zi bor foydalanuvchilar
+  async withWords() {
+    const all = !useDb() ? [...mem.users.values()] : await rest('tg_users?words=not.is.null&select=chat_id,lang,tg_name,words,last_played,streak,reminded_on,game_started');
+    return all.filter((u) => Array.isArray(u.words) && u.words.length);
+  },
   async activeCode(hash) {
     const now = Date.now();
     if (!useDb()) { const c = mem.codes.get(hash); return c && !c.used && Date.parse(c.expires_at) > now ? c : null; }
@@ -100,8 +110,13 @@ export const store = {
 export const tooManyFails = async (ip) => (await store.fails(ip)) >= MAX_FAILS;
 
 /* ===== Telegram ===== */
-export async function tg(method, body) {
-  const r = await fetch(`https://api.telegram.org/bot${env('TELEGRAM_BOT_TOKEN')}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+export const tg = (method, body) => tgAs(env('TELEGRAM_BOT_TOKEN'), method, body);
+// o'yin boti (GAME_BOT_TOKEN): /start → o'yin, 19:00 eslatmasi
+export const gameOn = () => !!(process.env.GAME_BOT_TOKEN && process.env.GAME_BOT_USERNAME);
+export const gameTg = (method, body) => tgAs(env('GAME_BOT_TOKEN'), method, body);
+export const gameBot = () => (process.env.GAME_BOT_USERNAME || '').replace(/^@/, '');
+async function tgAs(token, method, body) {
+  const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!j.ok && !/message is not modified|message to edit not found|message can't be/.test(j.description || '')) console.warn('Telegram', method, j.description);
   return j;
@@ -134,13 +149,98 @@ export async function issueCode(user, { editMsg } = {}) {
   return exp;
 }
 
-/* ☰ menyu: start, login, settings, newchat — har bir tilda */
+/* ☰ menyu: start, login, play, settings, newchat — har bir tilda */
 export async function setupMenu() {
   await tg('setMyCommands', { commands: commandsFor('uz') });
   for (const l of ['uz', 'ru', 'en']) await tg('setMyCommands', { commands: commandsFor(l), language_code: l });
   await tg('setChatMenuButton', { menu_button: { type: 'commands' } });
-  await tg('setMyDescription', { description: "Zukko — so'z yodlash ustozi. Saytga kirish uchun bir martalik kod beradi." });
-  await tg('setMyShortDescription', { short_description: "Zukko saytiga kirish kodi" });
+  await tg('setMyDescription', { description: "Zukko — so'z yodlash ustozi. Saytga kirish kodi beradi va yodlangan so'zlaringizdan o'yin tuzadi." });
+  await tg('setMyShortDescription', { short_description: "Zukko: kirish kodi va so'z o'yini" });
+}
+
+/* ===== Mini App (so'z o'yini) ===== */
+export async function setupGame() {
+  const url = appUrl();
+  for (const l of ['uz', 'ru', 'en']) await gameTg('setMyCommands', { commands: [{ command: 'start', description: t(l).gameMenu.start }, { command: 'play', description: t(l).gameMenu.play }, { command: 'settings', description: t(l).gameMenu.settings }], ...(l === 'uz' ? {} : { language_code: l }) });
+  await gameTg('setMyCommands', { commands: [{ command: 'start', description: t('uz').gameMenu.start }, { command: 'play', description: t('uz').gameMenu.play }, { command: 'settings', description: t('uz').gameMenu.settings }] });
+  if (url) await gameTg('setChatMenuButton', { menu_button: { type: 'web_app', text: "🎮 O'ynash", web_app: { url } } });
+  await gameTg('setMyDescription', { description: "Zukko o'yini — saytda yodlagan so'zlaringizni o'yin orqali takrorlang: ingliz, rus, nemis, arab. Har kuni 19:00 da eslatadi." });
+  await gameTg('setMyShortDescription', { short_description: "Yodlangan so'zlardan o'yin" });
+  return url;
+}
+export const GAME_LANGS = ['en', 'ru', 'de', 'ar'];
+// Mini App manzili: APP_URL yoki Vercel'ning asosiy domeni. Telegram faqat https manzilni ochadi
+export function appUrl() {
+  const base = process.env.APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : '');
+  return /^https:\/\//.test(base) ? base.replace(/\/$/, '') + '/app/' : '';
+}
+export const playKb = (lang) => {
+  const url = appUrl();
+  return url ? { inline_keyboard: [[{ text: t(lang).playBtn, web_app: { url } }]] } : null;
+};
+export const tashkentDay = (ms = Date.now()) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Asia/Tashkent' });   // 2026-12-26
+
+/* Saytdan kelgan so'zlar: [{uz, all:{en:{t}, ru:{t}, de:{t}, ar:{t, r}}}] → ixcham va xavfsiz ko'rinish */
+const clip = (s, n = 120) => String(s == null ? '' : s).trim().slice(0, n);
+export function cleanWords(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [], seen = new Set();
+  for (const h of list.slice(0, 200)) {
+    const uz = clip(h && h.uz, 80);
+    if (!uz || seen.has(uz.toLowerCase())) continue;
+    const a = (h.all && typeof h.all === 'object') ? h.all : {};
+    const w = { uz };
+    for (const l of GAME_LANGS) { const v = clip(a[l] && a[l].t); if (v && v !== '—') w[l] = v; }
+    const r = clip(a.ar && a.ar.r); if (r && w.ar) w.ar_r = r;
+    if (Object.keys(w).length > 1) { out.push(w); seen.add(uz.toLowerCase()); }
+  }
+  return out;
+}
+
+/* Telegram Mini App initData tekshiruvi: https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app */
+export function checkInitData(initData) {
+  const p = new URLSearchParams(String(initData || ''));
+  const hash = p.get('hash');
+  if (!hash) return null;
+  p.delete('hash');
+  const dcs = [...p.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${k}=${v}`).join('\n');
+  const signedBy = (token) => {
+    const secret = crypto.createHmac('sha256', 'WebAppData').update(token).digest();
+    const calc = crypto.createHmac('sha256', secret).update(dcs).digest('hex');
+    return calc.length === hash.length && crypto.timingSafeEqual(Buffer.from(calc), Buffer.from(hash));
+  };
+  if (![process.env.GAME_BOT_TOKEN, process.env.TELEGRAM_BOT_TOKEN].filter(Boolean).some(signedBy)) return null;
+  if (Date.now() / 1000 - Number(p.get('auth_date') || 0) > 86_400) return null;   // 1 kundan eski — qabul qilinmaydi
+  try { const u = JSON.parse(p.get('user') || 'null'); return u && u.id ? u : null; } catch { return null; }
+}
+
+/* Saytdagi sessiya → raqam. Supabase bo'lsa token tekshiriladi; lokal sinovda (Supabase'siz) raqam so'rovdan olinadi */
+export async function phoneFromSite(req, body) {
+  if (!useDb()) return normPhone(body.phone);
+  const tok = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!tok) return '';
+  const r = await fetch(`${env('SUPABASE_URL').replace(/\/$/, '')}/auth/v1/user`, { headers: { apikey: env('SUPABASE_SERVICE_ROLE_KEY'), Authorization: `Bearer ${tok}` } });
+  if (!r.ok) return '';
+  const u = await r.json().catch(() => ({}));
+  return normPhone((u.user_metadata && u.user_metadata.phone) || u.phone);
+}
+
+/* Har kuni 19:00 (Toshkent): bugun o'ynamagan va so'zi bor foydalanuvchilarga eslatma */
+export async function sendReminders() {
+  const today = tashkentDay();
+  let sent = 0;
+  for (const u of await store.withWords()) {
+    if (u.reminded_on === today) continue;                                          // bugun allaqachon eslatilgan
+    if (u.last_played && tashkentDay(Date.parse(u.last_played)) === today) continue; // bugun takrorlagan
+    const L = t(u.lang);
+    const kb = playKb(u.lang);
+    const msg = { chat_id: u.chat_id, text: L.reminder(u.words.length, u.streak || 0), parse_mode: 'HTML', ...(kb ? { reply_markup: kb } : {}) };
+    let j = u.game_started && gameOn() ? await gameTg('sendMessage', msg) : { ok: false };
+    if (!j.ok) j = await tg('sendMessage', msg);   // o'yin botini ochmagan yoki bloklagan — login boti yozadi
+    await store.saveUser(u.chat_id, { reminded_on: today });
+    if (j.ok) sent++;
+  }
+  return sent;
 }
 
 /* ===== Saytga kirish: Supabase hisobi (kalit bo'lsa) yoki shu brauzerdagi hisob ===== */

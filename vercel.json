@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/tg/remind.js": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "daily-reminder": {
+      "schedule": "0 19 * * *",
+      "timezone": "Asia/Tashkent",
+      "function": "api/tg/remind"
+    }
+  }
+}

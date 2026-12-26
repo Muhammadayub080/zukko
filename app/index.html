@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="referrer" content="no-referrer">
+<title>Zukko — so'z o'yini</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;600;700;800&family=Noto+Naskh+Arabic:wght@600&display=swap" rel="stylesheet">
+<style>
+/* Zukko Telegram Mini App: yodlangan so'zlardan o'yin. Sayt bilan bir xil uslub: sariq, qora chiziq, qalin soya */
+:root{color-scheme:light;--y:#ffd23f;--ink:#141414;--blue:#2f5bff;--red:#ff5a3c;--mint:#2fd39b;--pink:#ffb3d1;--sky:#cfe0ff;--paper:#fffdf5;--mute:#4a4a4a;--sh:4px 4px 0 var(--ink)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+.ar{font-family:"Noto Naskh Arabic",serif;direction:rtl;unicode-bidi:isolate}
+main{max-width:520px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+section[hidden]{display:none!important}
+section{display:flex;flex-direction:column;gap:14px;animation:in .3s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.box{background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--sh);padding:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 18px;border-radius:14px;border:2.5px solid var(--ink);background:var(--red);color:#fff;font:800 16px Manrope,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s;width:100%}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.w{background:#fff;color:var(--ink)}
+.logo{font:800 20px Unbounded,sans-serif;display:flex;align-items:center;gap:8px}
+.logo i{font-style:normal;width:34px;height:34px;display:grid;place-items:center;background:var(--y);border:2.5px solid var(--ink);border-radius:10px;box-shadow:2px 2px 0 var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mute{color:var(--mute);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;font:800 12px Unbounded,sans-serif;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;background:#fff}
+.hero{background:var(--y);display:grid;gap:6px}
+.hero h1{font-size:24px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats .box{padding:12px;text-align:center}
+.stats b{display:block;font:800 28px Unbounded,sans-serif}
+.stats span{font-size:13px;font-weight:700;color:var(--mute)}
+.games{display:grid;gap:12px}
+.game{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;text-align:left;cursor:pointer;width:100%;transition:transform .1s,box-shadow .1s}
+.game:disabled{opacity:.45;cursor:default;box-shadow:none}
+.game:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.game .ico{width:56px;height:56px;border:2.5px solid var(--ink);border-radius:14px;display:grid;place-items:center;font-size:28px}
+.game h3{font-size:16px;margin-bottom:2px}
+.game p{margin:0;font-size:14px;color:var(--mute);font-weight:600}
+.langrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.link{background:none;border:0;padding:0;font-weight:800;color:var(--blue);cursor:pointer;text-decoration:underline}
+.note{border-style:dashed;box-shadow:none;background:#fff6cf;font-weight:600;font-size:14px}
+.note a{color:var(--blue);font-weight:800}
+/* tillar */
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border:2.5px solid var(--ink);border-radius:16px;background:#fff;cursor:pointer;box-shadow:3px 3px 0 var(--ink);text-align:left;position:relative}
+.pick i{font-style:normal;font:800 14px Unbounded,sans-serif;width:42px;height:42px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:12px}
+.pick b{font-size:16px}.pick small{font-weight:700;color:var(--mute)}
+.pick[aria-pressed=true]{background:var(--ink);color:#fff}
+.pick[aria-pressed=true] small{color:#ddd}
+.pick[aria-pressed=true]::after{content:"✓";position:absolute;top:10px;right:12px;width:26px;height:26px;border-radius:50%;background:var(--mint);color:var(--ink);display:grid;place-items:center;font-weight:800;border:2px solid #fff}
+.ex{font-weight:600;font-size:14px}
+/* o'yin */
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 14px Unbounded,sans-serif}
+.hud .x{background:none;border:2px solid var(--ink);border-radius:10px;width:38px;height:38px;cursor:pointer;font-size:18px;display:grid;place-items:center}
+.bar{height:12px;border:2px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mint);transform-origin:left;width:100%}
+.bar.t i{background:var(--y)}.bar.t.low i{background:var(--red)}
+.q{text-align:center;display:grid;gap:10px;padding:22px 16px;min-height:170px;align-content:center;position:relative}
+.q .ask{font-weight:700;color:var(--mute)}
+.q .w{font:800 clamp(26px,8vw,40px)/1.15 Unbounded,sans-serif;overflow-wrap:anywhere}
+.q .w.ar{font:600 clamp(32px,10vw,46px)/1.4 "Noto Naskh Arabic",serif}
+.q .rd{font-weight:700;color:var(--blue)}
+.spk{position:absolute;top:10px;right:10px;width:40px;height:40px;border:2px solid var(--ink);border-radius:12px;background:var(--y);cursor:pointer;display:grid;place-items:center}
+.spk svg{width:20px;height:20px}
+.opts{display:grid;gap:10px}
+.opt{min-height:58px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;box-shadow:3px 3px 0 var(--ink);cursor:pointer;font:800 17px Manrope,sans-serif;text-align:left;display:flex;align-items:center;gap:12px;overflow-wrap:anywhere;transition:transform .1s,box-shadow .1s,background .15s}
+.opt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.opt kbd{font:800 12px Unbounded,sans-serif;flex:none;width:28px;height:28px;border:2px solid var(--ink);border-radius:8px;display:grid;place-items:center;background:var(--paper)}
+.opt.ar span{font:600 22px "Noto Naskh Arabic",serif;direction:rtl;flex:1;text-align:right}
+.opt.ok{background:var(--mint);animation:pop .35s}
+.opt.bad{background:var(--red);color:#fff;animation:shake .4s}
+.opt.bad kbd{color:var(--ink)}
+.opt.dim{opacity:.45}
+.opts.lock .opt{pointer-events:none}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.combo{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font:800 30px Unbounded,sans-serif;color:var(--ink);background:var(--y);border:2.5px solid var(--ink);border-radius:16px;padding:8px 16px;box-shadow:var(--sh);pointer-events:none;animation:float 1s ease-out forwards;z-index:9;white-space:nowrap}
+@keyframes float{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}100%{opacity:0;transform:translate(-50%,-110%)}}
+/* juftlash */
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{display:grid;gap:10px;align-content:start}
+.tile{min-height:62px;padding:8px 10px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;box-shadow:3px 3px 0 var(--ink);cursor:pointer;font:800 15px Manrope,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;overflow-wrap:anywhere;transition:transform .12s,opacity .3s,background .15s}
+.tile small{font:800 10px Unbounded,sans-serif;border:1.5px solid var(--ink);border-radius:999px;padding:1px 7px}
+.tile .ar{font:600 20px "Noto Naskh Arabic",serif}
+.tile.sel{background:var(--y);transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.tile.ok{background:var(--mint);opacity:0;transform:scale(.85);pointer-events:none}
+.tile.bad{background:var(--red);color:#fff;animation:shake .4s}
+/* natija */
+.res{text-align:center;display:grid;gap:8px;background:var(--y)}
+.res .big{font:800 54px Unbounded,sans-serif;line-height:1}
+.res h2{font-size:24px}
+.miss{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.miss li{display:flex;justify-content:space-between;gap:10px;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;background:#fff;font-weight:700}
+.miss li span{color:var(--blue);text-align:right}
+.spin{width:44px;height:44px;border:4px solid var(--ink);border-top-color:var(--y);border-radius:50%;animation:sp 1s linear infinite;margin:40px auto 10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{color:#b42318;font-weight:700;margin:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section id="sLoad"><div class="spin" aria-hidden="true"></div><p class="mute" style="text-align:center">So'zlaringiz yuklanmoqda…</p></section>
+
+  <section id="sPick" hidden>
+    <div class="logo"><i>Z</i>Zukko</div>
+    <div class="box hero">
+      <h1>Qaysi tillarda o'ynaysiz?</h1>
+      <p class="ex" style="margin:0">Masalan, «ovqat» so'zi: inglizchasi <b>food</b>, ruschasi <b>еда</b>. Bir nechta tilni tanlashingiz mumkin.</p>
+    </div>
+    <div class="picks" id="picks" role="group" aria-label="O'yin tillari"></div>
+    <p class="err" id="pickErr" aria-live="polite"></p>
+    <button class="btn" type="button" id="pickGo">Davom etish</button>
+  </section>
+
+  <section id="sHome" hidden>
+    <div class="top"><div class="logo"><i>Z</i>Zukko</div><span class="chip" id="today" hidden>✅ Bugun takrorladingiz</span></div>
+    <div class="box hero"><h1 id="hello">Salom!</h1><p style="margin:0;font-weight:600;color:#333">Yodlagan so'zlaringizni o'yin orqali takrorlang — shunda ular esdan chiqmaydi.</p></div>
+    <div class="stats">
+      <div class="box"><b id="stWords">0</b><span>yodlangan so'z</span></div>
+      <div class="box"><b id="stStreak">0</b><span>kunlik seriya 🔥</span></div>
+    </div>
+    <div class="box note" id="noWords" hidden><span id="noWordsT"></span> <a id="siteLink" href="/" target="_blank" rel="noopener">Saytni ochish</a></div>
+    <div class="box langrow"><b style="margin-right:auto">Tillar:</b><span id="langChips" class="langrow"></span><button class="link" type="button" id="chLangs">O'zgartirish</button></div>
+    <div class="games">
+      <button class="box game" type="button" data-g="quiz"><span class="ico" style="background:var(--y)">⚡</span><span><h3>Tez javob</h3><p>So'z chiqadi — 4 ta javobdan to'g'risini toping. 10 savol, vaqt bilan.</p></span></button>
+      <button class="box game" type="button" data-g="match"><span class="ico" style="background:var(--sky)">🧩</span><span><h3>Juftlash</h3><p>O'zbekcha so'zni tarjimasi bilan juftlang. Iloji boricha tez!</p></span></button>
+    </div>
+    <p class="mute" style="text-align:center;font-size:13px;margin:0" id="best"></p>
+  </section>
+
+  <section id="sQuiz" hidden>
+    <div class="hud"><button class="x" type="button" data-home aria-label="Chiqish">✕</button><span id="qNum">1/10</span><span id="qScore">0 ball</span></div>
+    <div class="bar" aria-hidden="true"><i id="qProg"></i></div>
+    <div class="box q" id="qBox"></div>
+    <div class="bar t" id="qTimeBar" aria-hidden="true"><i id="qTime"></i></div>
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <section id="sMatch" hidden>
+    <div class="hud"><button class="x" type="button" data-home aria-label="Chiqish">✕</button><span id="mLeft">5 juft</span><span id="mTime">0:00</span></div>
+    <p class="mute" style="margin:0;text-align:center">Chapdan so'zni, o'ngdan tarjimasini bosing</p>
+    <div class="pairs" id="pairs"><div class="col" id="mA"></div><div class="col" id="mB"></div></div>
+  </section>
+
+  <section id="sDone" hidden>
+    <div class="box res"><div class="big" id="dEmoji">🎉</div><h2 id="dTitle">Zo'r!</h2><p id="dText" style="margin:0;font-weight:700"></p></div>
+    <div class="stats"><div class="box"><b id="dScore">0</b><span>ball</span></div><div class="box"><b id="dStreak">0</b><span>kunlik seriya 🔥</span></div></div>
+    <div class="box" id="dMissBox" hidden><b style="display:block;margin-bottom:8px">Yana bir bor ko'rib oling:</b><ul class="miss" id="dMiss"></ul></div>
+    <button class="btn" type="button" id="again">Yana o'ynash</button>
+    <button class="btn w" type="button" data-home>Bosh sahifa</button>
+  </section>
+</main>
+
+<script>
+{
+const TG=window.Telegram&&Telegram.WebApp;
+const inTg=!!(TG&&TG.initData);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+const haptic=t=>{try{if(!TG||!TG.HapticFeedback)return;if(t==='ok'||t==='bad')TG.HapticFeedback.notificationOccurred(t==='ok'?'success':'error');else TG.HapticFeedback.impactOccurred('light')}catch(_){}};
+
+const LANG={en:{n:'Ingliz',c:'EN',bg:'#cfe0ff',tts:'en-US',ask:'inglizcha'},ru:{n:'Rus',c:'RU',bg:'#ffb3d1',tts:'ru-RU',ask:'ruscha'},de:{n:'Nemis',c:'DE',bg:'#ffd23f',tts:'de-DE',ask:'nemischa'},ar:{n:'Arab',c:'AR',bg:'#2fd39b',tts:'ar-SA',ask:'arabcha'}};
+// o'yin faqat foydalanuvchining o'zi saytda yodlagan so'zlaridan tuziladi (oldindan tayyorlangan so'zlar yo'q)
+const MIN_WORDS=2;   // tanlangan tillarda kamida 2 ta so'z kerak
+
+let S={name:'',langs:[],words:[],streak:0,playedToday:false};
+let enough=false;
+
+async function api(action,extra){
+  if(!inTg)return null;   // brauzerda (Telegram'siz) ochilgan: sinov rejimi, server chaqirilmaydi
+  const r=await fetch('/api/tg/app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:TG.initData,action,...extra})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'Server bilan bog\'lanib bo\'lmadi.');
+  return j;
+}
+
+/* ekranlar */
+const SCREENS=['sLoad','sPick','sHome','sQuiz','sMatch','sDone'];
+function show(id){
+  SCREENS.forEach(s=>$(s).hidden=s!==id);scrollTo(0,0);
+  if(TG&&TG.BackButton){if(id==='sHome'||id==='sLoad'||(id==='sPick'&&!S.langs.length))TG.BackButton.hide();else TG.BackButton.show()}
+}
+function home(){stopGame();if(S.langs.length){show('sHome');renderHome()}else{renderPick();show('sPick')}}
+if(TG&&TG.BackButton)TG.BackButton.onClick(home);
+
+/* til tanlash */
+let picked=[];
+function renderPick(){
+  picked=S.langs.slice();
+  const cnt=l=>S.words.filter(w=>w[l]).length;
+  $('picks').innerHTML=Object.entries(LANG).map(([k,x])=>`<button type="button" class="pick" data-l="${k}" aria-pressed="${picked.includes(k)}"><i style="background:${x.bg};color:#141414">${x.c}</i><b>${x.n} tili</b><small>${cnt(k)} ta so\'zingiz bor</small></button>`).join('');
+  $('pickErr').textContent='';
+}
+$('picks').addEventListener('click',e=>{
+  const b=e.target.closest('.pick');if(!b)return;haptic();
+  const l=b.dataset.l;picked=picked.includes(l)?picked.filter(x=>x!==l):[...picked,l];
+  b.setAttribute('aria-pressed',picked.includes(l));$('pickErr').textContent='';
+});
+$('pickGo').addEventListener('click',async()=>{
+  if(!picked.length){$('pickErr').textContent='Kamida bitta tilni tanlang.';haptic('bad');return}
+  const order=Object.keys(LANG).filter(l=>picked.includes(l));
+  $('pickGo').disabled=true;
+  try{await api('langs',{langs:order});S.langs=order;LS.set('zukko-app-langs',order);show('sHome');renderHome()}
+  catch(e){$('pickErr').textContent=e.message}
+  finally{$('pickGo').disabled=false}
+});
+$('chLangs').addEventListener('click',()=>{renderPick();show('sPick')});
+
+/* bosh sahifa */
+function pool(){   // o'yin so'zlari: tanlangan tillarda tarjimasi bor yodlangan so'zlar
+  const mine=S.words.filter(w=>S.langs.some(l=>w[l]));
+  enough=mine.length>=MIN_WORDS;
+  return mine;
+}
+function renderHome(){
+  pool();
+  $('hello').textContent=S.name?`Salom, ${S.name}!`:'Salom!';
+  $('stWords').textContent=S.words.length;$('stStreak').textContent=S.streak;
+  $('today').hidden=!S.playedToday;
+  const n=pool().length;
+  $('noWords').hidden=enough;
+  $('noWordsT').textContent=!S.words.length
+    ?"Hali yodlangan so'zingiz yo'q. O'yin faqat siz yodlagan so'zlardan tuziladi: saytda so'zni tarjima qilib, «Yodlash»ni bosing, keyin «Telegram'da takrorlash» tugmasi bilan qayting."
+    :`O'yin uchun tanlangan tillarda kamida ${MIN_WORDS} ta yodlangan so'z kerak (hozir: ${n} ta). Saytda yana so'z yodlang yoki boshqa tilni tanlang.`;
+  document.querySelectorAll('.game').forEach(g=>g.disabled=!enough);
+  $('langChips').innerHTML=S.langs.map(l=>`<span class="chip" style="background:${LANG[l].bg}">${LANG[l].c}</span>`).join('');
+  const b=LS.get('zukko-app-best',{}),parts=[];
+  if(b.quiz)parts.push('⚡ '+b.quiz+' ball');if(b.match)parts.push('🧩 '+b.match+' ball');
+  $('best').textContent=parts.length?'Eng yaxshi natija: '+parts.join(' · '):'';
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-g]');if(g){haptic();start(g.dataset.g);return}
+  if(e.target.closest('[data-home]'))home();
+});
+
+/* ovoz */
+const hasSS='speechSynthesis' in window;
+function say(text,l){
+  if(!hasSS)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=LANG[l]?LANG[l].tts:'uz-UZ';
+    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(u.lang.slice(0,2)));if(v)u.voice=v;u.rate=.9;speechSynthesis.speak(u)}catch(_){}
+}
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8q3 4 0 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+
+/* ===== O'yin ===== */
+let G=null,raf=0,tmr=0,clock=0;
+function stopGame(){cancelAnimationFrame(raf);clearTimeout(tmr);clearInterval(clock);if(hasSS)try{speechSynthesis.cancel()}catch(_){}G=null}
+// har bir (so'z, til) juftligi — bitta "kartochka": «ovqat» → EN food, RU еда …
+const cards=()=>pool().flatMap(w=>S.langs.filter(l=>w[l]).map(l=>({uz:w.uz,l,t:w[l],r:l==='ar'?w.ar_r||'':''})));
+function start(kind){stopGame();pool();if(!enough)return home();if(kind==='quiz')startQuiz();else startMatch()}
+
+/* --- Tez javob --- */
+const Q_N=10,Q_SEC=12;
+function startQuiz(){
+  const cs=cards();let list=[];
+  while(list.length<Q_N&&cs.length)list.push(...shuffle(cs));
+  list=list.slice(0,Math.min(Q_N,Math.max(cs.length,5)));
+  G={kind:'quiz',list,i:0,score:0,combo:0,right:0,miss:[]};
+  show('sQuiz');nextQ();
+}
+function distractors(c,dir){
+  const ans=(dir==='to'?c.t:c.uz).toLowerCase(),seen=new Set([ans]),out=[];
+  for(const w of shuffle(pool())){   // noto'g'ri variantlar ham faqat o'zingiz yodlagan so'zlardan
+    const v=dir==='to'?w[c.l]:w.uz;if(!v)continue;
+    const k=v.toLowerCase();if(seen.has(k))continue;seen.add(k);out.push(v);if(out.length===3)break;
+  }
+  return out;
+}
+function nextQ(){
+  if(!G)return;
+  if(G.i>=G.list.length)return finish();
+  const c=G.list[G.i],dir=Math.random()<.65?'to':'from';   // to: o'zbekcha → chet tili, from: chet tili → o'zbekcha
+  const ans=dir==='to'?c.t:c.uz,opts=shuffle([ans,...distractors(c,dir)]);
+  G.cur={c,dir,ans,done:false};
+  $('qNum').textContent=`${G.i+1}/${G.list.length}`;$('qScore').textContent=`${G.score} ball`;
+  $('qProg').style.width=(G.i/G.list.length*100)+'%';
+  const Lx=LANG[c.l],isAr=c.l==='ar';
+  $('qBox').innerHTML=dir==='to'
+    ?`<span class="ask"><b style="color:var(--ink)">${Lx.ask[0].toUpperCase()+Lx.ask.slice(1)}</b> qanday bo'ladi?</span><div class="w">${esc(c.uz)}</div><div><span class="chip" style="background:${Lx.bg}">UZ → ${Lx.c}</span></div>`
+    :`${hasSS?`<button class="spk" type="button" id="qSay" aria-label="Eshitish">${SPK}</button>`:''}<span class="ask">O'zbekchada nima?</span><div class="w${isAr?' ar':''}" lang="${c.l}">${esc(c.t)}</div>${c.r?`<div class="rd">${esc(c.r)}</div>`:''}<div><span class="chip" style="background:${Lx.bg}">${Lx.c} → UZ</span></div>`;
+  const optAr=dir==='to'&&isAr;
+  $('opts').className='opts';
+  $('opts').innerHTML=opts.map((o,n)=>`<button type="button" class="opt${optAr?' ar':''}" data-n="${n}"><kbd>${'ABCD'[n]}</kbd><span${optAr?' lang="ar"':''}>${esc(o)}</span></button>`).join('');
+  G.cur.opts=opts;
+  if(dir==='from'){const b=$('qSay');if(b)b.onclick=()=>say(c.t,c.l)}
+  // vaqt chizig'i
+  const bar=$('qTime'),wrap=$('qTimeBar');G.t0=performance.now();
+  const tick=now=>{
+    if(!G||G.cur.done)return;
+    const left=Math.max(0,1-(now-G.t0)/(Q_SEC*1000));
+    bar.style.transform=`scaleX(${left})`;wrap.classList.toggle('low',left<.3);
+    if(left<=0)return answer(null);
+    raf=requestAnimationFrame(tick);
+  };
+  raf=requestAnimationFrame(tick);
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&G&&G.cur&&!G.cur.done)answer(b)});
+function answer(btn){
+  const q=G.cur;if(q.done)return;q.done=true;cancelAnimationFrame(raf);
+  const ok=!!btn&&q.opts[+btn.dataset.n]===q.ans;
+  $('opts').classList.add('lock');
+  [...$('opts').children].forEach(b=>{const v=q.opts[+b.dataset.n];if(v===q.ans)b.classList.add('ok');else if(b===btn)b.classList.add('bad');else b.classList.add('dim')});
+  if(ok){
+    const left=Math.max(0,Q_SEC-(performance.now()-G.t0)/1000);
+    G.combo++;G.right++;
+    const pts=Math.round((100+left*10)*(1+Math.min(G.combo-1,4)*.25));   // tez javob va ketma-ketlik uchun ko'proq ball
+    G.score+=pts;$('qScore').textContent=`${G.score} ball`;
+    haptic('ok');pop(G.combo>=3?`🔥 x${G.combo}`:`+${pts}`);
+    say(q.c.t,q.c.l);
+  }else{
+    G.combo=0;haptic('bad');G.miss.push(q.c);
+    if(!btn)pop('⏰ Vaqt tugadi');
+  }
+  tmr=setTimeout(()=>{if(!G)return;G.i++;nextQ()},ok?1100:1900);
+}
+function pop(text){const d=document.createElement('div');d.className='combo';d.textContent=text;document.body.append(d);setTimeout(()=>d.remove(),1000)}
+
+/* --- Juftlash --- */
+function startMatch(){
+  const seen=new Set(),pick=[];
+  for(const c of shuffle(cards())){if(seen.has(c.uz.toLowerCase()))continue;seen.add(c.uz.toLowerCase());pick.push(c);if(pick.length===5)break}
+  G={kind:'match',pairs:pick,left:pick.length,miss:[],errors:0,sel:null,t0:Date.now()};
+  $('mA').innerHTML=shuffle(pick.map((c,i)=>({c,i}))).map(({c,i})=>`<button type="button" class="tile" data-side="a" data-i="${i}">${esc(c.uz)}</button>`).join('');
+  $('mB').innerHTML=shuffle(pick.map((c,i)=>({c,i}))).map(({c,i})=>`<button type="button" class="tile" data-side="b" data-i="${i}"><small style="background:${LANG[c.l].bg}">${LANG[c.l].c}</small><span class="${c.l==='ar'?'ar':''}" lang="${c.l}">${esc(c.t)}</span></button>`).join('');
+  $('mLeft').textContent=`${G.left} juft`;$('mTime').textContent='0:00';
+  clock=setInterval(()=>{if(!G)return;const s=Math.floor((Date.now()-G.t0)/1000);$('mTime').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},500);
+  show('sMatch');
+}
+$('pairs').addEventListener('click',e=>{
+  const t=e.target.closest('.tile');if(!t||!G||G.kind!=='match'||t.classList.contains('ok'))return;
+  haptic();
+  if(!G.sel||G.sel.dataset.side===t.dataset.side){if(G.sel)G.sel.classList.remove('sel');G.sel=t;t.classList.add('sel');return}
+  const a=G.sel;G.sel=null;a.classList.remove('sel');
+  if(a.dataset.i===t.dataset.i){
+    [a,t].forEach(x=>x.classList.add('ok'));haptic('ok');
+    const c=G.pairs[+a.dataset.i];say(c.t,c.l);
+    G.left--;$('mLeft').textContent=`${G.left} juft`;
+    if(!G.left)setTimeout(finish,450);
+  }else{
+    G.errors++;haptic('bad');
+    const c=G.pairs[+(a.dataset.side==='a'?a:t).dataset.i];if(!G.miss.includes(c))G.miss.push(c);
+    [a,t].forEach(x=>{x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),450)});
+  }
+});
+
+/* --- natija --- */
+async function finish(){
+  const g=G;if(!g)return;stopGame();
+  let score,ratio,text;
+  if(g.kind==='quiz'){score=g.score;ratio=g.right/g.list.length;text=`${g.list.length} tadan ${g.right} ta to'g'ri javob`}
+  else{const sec=Math.round((Date.now()-g.t0)/1000);score=Math.max(50,1000-sec*15-g.errors*80);ratio=g.pairs.length/(g.pairs.length+g.errors);text=`${g.pairs.length} juft · ${sec} soniya · ${g.errors} ta xato`}
+  const best=LS.get('zukko-app-best',{}),rec=score>(best[g.kind]||0);
+  if(rec){best[g.kind]=score;LS.set('zukko-app-best',best)}
+  $('dEmoji').textContent=ratio>=.9?'🏆':ratio>=.6?'🎉':'💪';
+  $('dTitle').textContent=ratio>=.9?'Ajoyib!':ratio>=.6?'Zo\'r!':'Yana bir marta!';
+  $('dText').textContent=text+(rec?' · yangi rekord!':'');
+  $('dScore').textContent=score;$('dStreak').textContent=S.streak;
+  $('dMissBox').hidden=!g.miss.length;
+  $('dMiss').innerHTML=g.miss.map(c=>`<li><b>${esc(c.uz)}</b><span class="${c.l==='ar'?'ar':''}" lang="${c.l}">${esc(c.t)}${c.r?' ('+esc(c.r)+')':''}</span></li>`).join('');
+  $('again').dataset.g=g.kind;
+  show('sDone');haptic(ratio>=.6?'ok':'');
+  S.playedToday=true;
+  // bugun takrorlandi: 19:00 eslatmasi kelmaydi, kunlik seriya oshadi
+  try{const j=await api('played');if(j){S.streak=j.streak;$('dStreak').textContent=S.streak}}catch(_){}
+}
+
+/* ===== ishga tushirish ===== */
+(async()=>{
+  if(TG){try{TG.ready();TG.expand();TG.setHeaderColor('#ffd23f');TG.setBackgroundColor('#fffdf5')}catch(_){}}
+  $('siteLink').href=location.origin+'/';
+  try{
+    if(inTg){const j=await api('load');S={...S,...j}}
+    else S.langs=LS.get('zukko-app-langs',[]);   // brauzerda (Telegram'siz) ochilgan: so'zlar yo'q, faqat ko'rinish
+  }catch(e){
+    $('sLoad').innerHTML=`<p class="err" style="text-align:center;margin-top:40px">${esc(e.message)}</p><button class="btn w" type="button" id="retry">Qaytadan urinish</button>`;
+    $('retry').onclick=()=>location.reload();return;
+  }
+  home();
+})();
+}
+</script>
+</body>
+</html>
