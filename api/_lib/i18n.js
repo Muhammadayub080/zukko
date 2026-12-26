@@ -11,7 +11,7 @@ const T = {
 
 Yodlangan <b>${n} ta</b> so'zingizdan o'yin tayyor. Qaysi tillarda o'ynashni o'yin ichida tanlaysiz.` : `🎮 <b>So'z o'yini</b>
 
-Hali yodlangan so'zingiz yo'q. Saytda so'zni tarjima qilib, <b>«Yodlash»</b> tugmasini bosing — so'ng shu yerda o'ynaysiz. Hozircha namuna so'zlar bilan sinab ko'ring.`,
+Hali yodlangan so'zingiz yo'q. Saytda so'zni tarjima qilib, <b>«Yodlash»</b> tugmasini bosing — so'ng shu yerda o'ynaysiz.`,
     noApp: "O'yin hali sozlanmagan (APP_URL yo'q).",
     reminder: (n, s) => `⏰ <b>Bugun so'zlarni takrorlamadingiz!</b>
 
@@ -48,7 +48,7 @@ Yodlangan <b>${n} ta</b> so'zingiz sizni kutyapti. 2 daqiqalik o'yin — va ular
 
 Игра из ваших <b>${n}</b> выученных слов готова. Языки выберете внутри игры.` : `🎮 <b>Игра со словами</b>
 
-Выученных слов пока нет. Переведите слово на сайте и нажмите <b>«Yodlash»</b> — потом играйте здесь. А пока попробуйте на примерах.`,
+Выученных слов пока нет. Переведите слово на сайте и нажмите <b>«Yodlash»</b> — потом играйте здесь.`,
     noApp: 'Игра ещё не настроена (нет APP_URL).',
     reminder: (n, s) => `⏰ <b>Сегодня вы не повторили слова!</b>
 
@@ -85,7 +85,7 @@ Yodlangan <b>${n} ta</b> so'zingiz sizni kutyapti. 2 daqiqalik o'yin — va ular
 
 A game from your <b>${n}</b> learned words is ready. You'll pick the languages inside the game.` : `🎮 <b>Word game</b>
 
-No learned words yet. Translate a word on the website and tap <b>«Yodlash»</b> — then play here. Meanwhile, try it with sample words.`,
+No learned words yet. Translate a word on the website and tap <b>«Yodlash»</b> — then play here.`,
     noApp: "The game isn't set up yet (no APP_URL).",
     reminder: (n, s) => `⏰ <b>You haven't reviewed your words today!</b>
 

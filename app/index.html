@@ -39,6 +39,7 @@ section{display:flex;flex-direction:column;gap:14px;animation:in .3s ease-out bo
 .stats span{font-size:13px;font-weight:700;color:var(--mute)}
 .games{display:grid;gap:12px}
 .game{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;text-align:left;cursor:pointer;width:100%;transition:transform .1s,box-shadow .1s}
+.game:disabled{opacity:.45;cursor:default;box-shadow:none}
 .game:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .game .ico{width:56px;height:56px;border:2.5px solid var(--ink);border-radius:14px;display:grid;place-items:center;font-size:28px}
 .game h3{font-size:16px;margin-bottom:2px}
@@ -127,7 +128,7 @@ section{display:flex;flex-direction:column;gap:14px;animation:in .3s ease-out bo
       <div class="box"><b id="stWords">0</b><span>yodlangan so'z</span></div>
       <div class="box"><b id="stStreak">0</b><span>kunlik seriya 🔥</span></div>
     </div>
-    <div class="box note" id="noWords" hidden><span id="noWordsT"></span> <b>namuna so'zlar</b> bilan o'ynaysiz. Saytda so'zni tarjima qilib, <b>«Yodlash»</b>ni bosing, keyin «Telegram'da takrorlash» tugmasi bilan bu yerga qayting. <a id="siteLink" href="/" target="_blank" rel="noopener">Saytni ochish</a></div>
+    <div class="box note" id="noWords" hidden><span id="noWordsT"></span> <a id="siteLink" href="/" target="_blank" rel="noopener">Saytni ochish</a></div>
     <div class="box langrow"><b style="margin-right:auto">Tillar:</b><span id="langChips" class="langrow"></span><button class="link" type="button" id="chLangs">O'zgartirish</button></div>
     <div class="games">
       <button class="box game" type="button" data-g="quiz"><span class="ico" style="background:var(--y)">⚡</span><span><h3>Tez javob</h3><p>So'z chiqadi — 4 ta javobdan to'g'risini toping. 10 savol, vaqt bilan.</p></span></button>
@@ -170,25 +171,11 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 const haptic=t=>{try{if(!TG||!TG.HapticFeedback)return;if(t==='ok'||t==='bad')TG.HapticFeedback.notificationOccurred(t==='ok'?'success':'error');else TG.HapticFeedback.impactOccurred('light')}catch(_){}};
 
 const LANG={en:{n:'Ingliz',c:'EN',bg:'#cfe0ff',tts:'en-US',ask:'inglizcha'},ru:{n:'Rus',c:'RU',bg:'#ffb3d1',tts:'ru-RU',ask:'ruscha'},de:{n:'Nemis',c:'DE',bg:'#ffd23f',tts:'de-DE',ask:'nemischa'},ar:{n:'Arab',c:'AR',bg:'#2fd39b',tts:'ar-SA',ask:'arabcha'}};
-// namuna so'zlar: yodlangan so'z bo'lmasa o'yin shular bilan; bor bo'lsa — noto'g'ri javob variantlari uchun
-const SAMPLE=`ovqat|food|еда|das Essen|طَعَام|ṭaʿām
-suv|water|вода|das Wasser|مَاء|māʼ
-kitob|book|книга|das Buch|كِتَاب|kitāb
-non|bread|хлеб|das Brot|خُبْز|khubz
-uy|house|дом|das Haus|بَيْت|bayt
-olma|apple|яблоко|der Apfel|تُفَّاحَة|tuffāḥa
-maktab|school|школа|die Schule|مَدْرَسَة|madrasa
-do'st|friend|друг|der Freund|صَدِيق|ṣadīq
-quyosh|sun|солнце|die Sonne|شَمْس|shams
-mushuk|cat|кошка|die Katze|قِطَّة|qiṭṭa
-it|dog|собака|der Hund|كَلْب|kalb
-ona|mother|мама|die Mutter|أُمّ|umm
-ota|father|папа|der Vater|أَب|ab
-salom|hello|привет|hallo|مَرْحَبًا|marḥaban
-rahmat|thank you|спасибо|danke|شُكْرًا|shukran`.split('\n').map(r=>{const [uz,en,ru,de,ar,ar_r]=r.split('|');return {uz,en,ru,de,ar,ar_r}});
+// o'yin faqat foydalanuvchining o'zi saytda yodlagan so'zlaridan tuziladi (oldindan tayyorlangan so'zlar yo'q)
+const MIN_WORDS=2;   // tanlangan tillarda kamida 2 ta so'z kerak
 
 let S={name:'',langs:[],words:[],streak:0,playedToday:false};
-let demoWords=false;
+let enough=false;
 
 async function api(action,extra){
   if(!inTg)return null;   // brauzerda (Telegram'siz) ochilgan: sinov rejimi, server chaqirilmaydi
@@ -212,7 +199,7 @@ let picked=[];
 function renderPick(){
   picked=S.langs.slice();
   const cnt=l=>S.words.filter(w=>w[l]).length;
-  $('picks').innerHTML=Object.entries(LANG).map(([k,x])=>`<button type="button" class="pick" data-l="${k}" aria-pressed="${picked.includes(k)}"><i style="background:${x.bg};color:#141414">${x.c}</i><b>${x.n} tili</b><small>${S.words.length?cnt(k)+' ta so\'zingiz bor':'namuna so\'zlar'}</small></button>`).join('');
+  $('picks').innerHTML=Object.entries(LANG).map(([k,x])=>`<button type="button" class="pick" data-l="${k}" aria-pressed="${picked.includes(k)}"><i style="background:${x.bg};color:#141414">${x.c}</i><b>${x.n} tili</b><small>${cnt(k)} ta so\'zingiz bor</small></button>`).join('');
   $('pickErr').textContent='';
 }
 $('picks').addEventListener('click',e=>{
@@ -231,18 +218,22 @@ $('pickGo').addEventListener('click',async()=>{
 $('chLangs').addEventListener('click',()=>{renderPick();show('sPick')});
 
 /* bosh sahifa */
-function pool(){   // o'yin so'zlari: tanlangan tillarda tarjimasi bor yodlangan so'zlar (bo'lmasa — namuna so'zlar)
+function pool(){   // o'yin so'zlari: tanlangan tillarda tarjimasi bor yodlangan so'zlar
   const mine=S.words.filter(w=>S.langs.some(l=>w[l]));
-  demoWords=!mine.length;
-  return demoWords?SAMPLE:mine;
+  enough=mine.length>=MIN_WORDS;
+  return mine;
 }
 function renderHome(){
   pool();
   $('hello').textContent=S.name?`Salom, ${S.name}!`:'Salom!';
   $('stWords').textContent=S.words.length;$('stStreak').textContent=S.streak;
   $('today').hidden=!S.playedToday;
-  $('noWords').hidden=!demoWords;
-  $('noWordsT').textContent=S.words.length?'Yodlangan so\'zlaringizda tanlangan tillardagi tarjima yo\'q — hozircha':'Hali yodlangan so\'zingiz yo\'q — hozircha';
+  const n=pool().length;
+  $('noWords').hidden=enough;
+  $('noWordsT').textContent=!S.words.length
+    ?"Hali yodlangan so'zingiz yo'q. O'yin faqat siz yodlagan so'zlardan tuziladi: saytda so'zni tarjima qilib, «Yodlash»ni bosing, keyin «Telegram'da takrorlash» tugmasi bilan qayting."
+    :`O'yin uchun tanlangan tillarda kamida ${MIN_WORDS} ta yodlangan so'z kerak (hozir: ${n} ta). Saytda yana so'z yodlang yoki boshqa tilni tanlang.`;
+  document.querySelectorAll('.game').forEach(g=>g.disabled=!enough);
   $('langChips').innerHTML=S.langs.map(l=>`<span class="chip" style="background:${LANG[l].bg}">${LANG[l].c}</span>`).join('');
   const b=LS.get('zukko-app-best',{}),parts=[];
   if(b.quiz)parts.push('⚡ '+b.quiz+' ball');if(b.match)parts.push('🧩 '+b.match+' ball');
@@ -267,7 +258,7 @@ let G=null,raf=0,tmr=0,clock=0;
 function stopGame(){cancelAnimationFrame(raf);clearTimeout(tmr);clearInterval(clock);if(hasSS)try{speechSynthesis.cancel()}catch(_){}G=null}
 // har bir (so'z, til) juftligi — bitta "kartochka": «ovqat» → EN food, RU еда …
 const cards=()=>pool().flatMap(w=>S.langs.filter(l=>w[l]).map(l=>({uz:w.uz,l,t:w[l],r:l==='ar'?w.ar_r||'':''})));
-function start(kind){stopGame();if(kind==='quiz')startQuiz();else startMatch()}
+function start(kind){stopGame();pool();if(!enough)return home();if(kind==='quiz')startQuiz();else startMatch()}
 
 /* --- Tez javob --- */
 const Q_N=10,Q_SEC=12;
@@ -280,7 +271,7 @@ function startQuiz(){
 }
 function distractors(c,dir){
   const ans=(dir==='to'?c.t:c.uz).toLowerCase(),seen=new Set([ans]),out=[];
-  for(const w of [...shuffle(pool()),...shuffle(SAMPLE)]){   // avval o'z so'zlaringizdan, yetmasa namunadan
+  for(const w of shuffle(pool())){   // noto'g'ri variantlar ham faqat o'zingiz yodlagan so'zlardan
     const v=dir==='to'?w[c.l]:w.uz;if(!v)continue;
     const k=v.toLowerCase();if(seen.has(k))continue;seen.add(k);out.push(v);if(out.length===3)break;
   }
@@ -339,10 +330,6 @@ function pop(text){const d=document.createElement('div');d.className='combo';d.t
 function startMatch(){
   const seen=new Set(),pick=[];
   for(const c of shuffle(cards())){if(seen.has(c.uz.toLowerCase()))continue;seen.add(c.uz.toLowerCase());pick.push(c);if(pick.length===5)break}
-  if(pick.length<5)for(const c of shuffle(SAMPLE)){   // juftlash uchun kamida 5 ta so'z kerak
-    if(pick.length>=5)break;if(seen.has(c.uz))continue;const l=S.langs.find(x=>c[x]);if(!l)continue;
-    seen.add(c.uz);pick.push({uz:c.uz,l,t:c[l],r:l==='ar'?c.ar_r:''});
-  }
   G={kind:'match',pairs:pick,left:pick.length,miss:[],errors:0,sel:null,t0:Date.now()};
   $('mA').innerHTML=shuffle(pick.map((c,i)=>({c,i}))).map(({c,i})=>`<button type="button" class="tile" data-side="a" data-i="${i}">${esc(c.uz)}</button>`).join('');
   $('mB').innerHTML=shuffle(pick.map((c,i)=>({c,i}))).map(({c,i})=>`<button type="button" class="tile" data-side="b" data-i="${i}"><small style="background:${LANG[c.l].bg}">${LANG[c.l].c}</small><span class="${c.l==='ar'?'ar':''}" lang="${c.l}">${esc(c.t)}</span></button>`).join('');
@@ -394,7 +381,7 @@ async function finish(){
   $('siteLink').href=location.origin+'/';
   try{
     if(inTg){const j=await api('load');S={...S,...j}}
-    else S.langs=LS.get('zukko-app-langs',[]);   // brauzerda ochilgan: namuna so'zlar bilan sinov rejimi
+    else S.langs=LS.get('zukko-app-langs',[]);   // brauzerda (Telegram'siz) ochilgan: so'zlar yo'q, faqat ko'rinish
   }catch(e){
     $('sLoad').innerHTML=`<p class="err" style="text-align:center;margin-top:40px">${esc(e.message)}</p><button class="btn w" type="button" id="retry">Qaytadan urinish</button>`;
     $('retry').onclick=()=>location.reload();return;
