@@ -673,21 +673,53 @@ Agar bunday so'z mavjud bo'lmasa: {"error":"topilmadi"}`;
 /* Yodlangan so'zlar (yon panel): tarjima ostidagi «Yodlash» tugmasi bilan qo'shiladi, × bilan o'chiriladi */
 const HIST_KEY='zukko-yodlangan';
 const saveHist=()=>{try{localStorage.setItem(HIST_KEY,JSON.stringify(hist))}catch(_){}syncWords()};
-/* Yodlangan so'zlar Telegram botdagi hisobingizga ham yoziladi: Mini App o'yini va 19:00 eslatmasi shulardan foydalanadi */
-let syncT=0;
+/* Yodlangan so'zlar hisobingizda (serverda) saqlanadi: chiqib-kirsangiz ham, boshqa brauzer yoki qurilmadan kirsangiz ham
+   yo'qolmaydi. Mini App o'yini va 19:00 eslatmasi ham shu so'zlardan foydalanadi */
+const HIST_MAX=200,OWNER_KEY='zukko-yodlangan-egasi';
+let syncT=0,wordsReady=false,loadingWords=null;
+// serverga so'rov: sessiya eskirgan bo'lsa — yangilab, bir marta qayta urinadi
+async function wordsApi(body,retry=true){
+  const s=store.get('zukko-session',null);if(!s||!user)return null;
+  const local=!s.access_token;   // lokal sinov (Supabase'siz): raqam yuboriladi
+  const r=await fetch('/api/tg/words',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',...(local?{}:{Authorization:'Bearer '+s.access_token})},
+    body:JSON.stringify({...body,...(local?{phone:(s.user&&s.user.phone)||''}:{})})});
+  if(r.status===401&&retry&&!local&&s.refresh_token){
+    const res=await sb('token?grant_type=refresh_token',{refresh_token:s.refresh_token});
+    if(res.ok&&res.j.access_token){sbSave(res.j);return wordsApi(body,false)}
+  }
+  return r;
+}
+// serverdagi ixcham ko'rinish {uz,en,ru,de,ar,ar_r} → saytdagi {uz, all:{…}}
+const fromServer=w=>{const all={uz:{t:w.uz}};for(const l of ['en','ru','de','ar'])if(w[l])all[l]=l==='ar'&&w.ar_r?{t:w[l],r:w.ar_r}:{t:w[l]};return {uz:w.uz,all}};
+/* Kirganda: serverdagi so'zlar yuklanadi va shu brauzerdagilar bilan birlashtiriladi (hech biri yo'qolmaydi).
+   Yuklanmaguncha serverga hech narsa yozilmaydi — bo'sh brauzer serverdagi ro'yxatni o'chirib yubormasin */
+function loadWords(){
+  if(wordsReady||!user)return Promise.resolve();
+  if(loadingWords)return loadingWords;
+  loadingWords=(async()=>{
+    try{
+      const r=await wordsApi({load:true});if(!r)return;
+      if(!r.ok&&r.status!==404)return;   // server javob bermadi — keyingi safar qayta urinamiz
+      const srv=r.ok?((await r.json()).words||[]).map(fromServer):[];
+      const me=user.email||user.phone||'';
+      if(store.get(OWNER_KEY,null)&&store.get(OWNER_KEY,null)!==me)hist=[];   // bu brauzerda boshqa odamning so'zlari bo'lsa — aralashtirmaymiz
+      store.set(OWNER_KEY,me);
+      const seen=new Set(hist.map(h=>h.uz.toLowerCase()));
+      const merged=[...hist,...srv.filter(h=>!seen.has(h.uz.toLowerCase()))].slice(0,HIST_MAX);
+      const changed=merged.length!==srv.length;
+      hist=merged;wordsReady=true;
+      try{localStorage.setItem(HIST_KEY,JSON.stringify(hist))}catch(_){}
+      renderHist();renderRes();
+      if(changed&&r.ok)syncWords(true);   // shu brauzerda yangi so'z bor edi — serverga ham yozamiz
+    }catch(_){}finally{loadingWords=null}
+  })();
+  return loadingWords;
+}
 function syncWords(now){
   clearTimeout(syncT);
-  const send=async(retry)=>{
-    const s=store.get('zukko-session',null);if(!s||!user)return;
-    const local=!s.access_token;   // lokal sinov (Supabase'siz): raqam yuboriladi
-    const r=await fetch('/api/tg/words',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',...(local?{}:{Authorization:'Bearer '+s.access_token})},
-      body:JSON.stringify({words:hist,...(local?{phone:(s.user&&s.user.phone)||''}:{})})});
-    if(r.status===401&&retry&&!local&&s.refresh_token){   // sessiya eskirgan — yangilab, bir marta qayta urinamiz
-      const res=await sb('token?grant_type=refresh_token',{refresh_token:s.refresh_token});
-      if(res.ok&&res.j.access_token){sbSave(res.j);return send(false)}
-    }
-  };
-  const go=()=>send(true).catch(()=>{});
+  if(!user)return;
+  if(!wordsReady){loadWords();return}   // avval serverdagini yuklab birlashtiramiz, keyin o'zi yuboradi
+  const go=()=>wordsApi({words:hist}).catch(()=>{});
   if(now)return go();
   syncT=setTimeout(go,1200);
 }
@@ -695,7 +727,7 @@ let hist=[];try{hist=JSON.parse(localStorage.getItem(HIST_KEY))||[]}catch(_){}
 function addHist(c){
   if(!c||c.err||!c.all)return;
   const fresh=!hist.length||hist[0].uz!==c.uz;
-  hist=[{uz:c.uz,all:c.all},...hist.filter(h=>h.uz!==c.uz)].slice(0,40);
+  hist=[{uz:c.uz,all:c.all},...hist.filter(h=>h.uz!==c.uz)].slice(0,HIST_MAX);
   saveHist();renderHist(fresh);
 }
 function renderHist(fresh){
@@ -958,7 +990,7 @@ $('tgForm').addEventListener('submit',async e=>{
 });
 $('logout').addEventListener('click',()=>{
   if(sbOn()){const s=store.get('zukko-session',null);if(s&&s.access_token)sb('logout',{},s.access_token).catch(()=>{});store.del('zukko-session')}
-  store.del('zukko-current');user=null;deck=[];scrollTo(0,0);showGate();
+  store.del('zukko-current');user=null;deck=[];wordsReady=false;scrollTo(0,0);showGate();   // so'zlar serverda qoladi: qayta kirganda yuklanadi
 });
 (async()=>{
   if(sbOn()){
