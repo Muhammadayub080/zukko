@@ -57,6 +57,15 @@ server.on('error', (e) => { if (e.code === 'EADDRINUSE' && port < 5510) server.l
 server.on('listening', () => console.log(`Zukko: http://localhost:${port}`));
 server.listen(port);
 
+/* ---- Lokal 19:00 eslatmasi (Vercel'da buni vercel.json → schedules bajaradi) ---- */
+if (process.env.TELEGRAM_BOT_TOKEN) {
+  const { sendReminders } = await import(pathToFileURL(path.join(ROOT, 'api/_lib/tg.js')).href);
+  const hm = () => new Date().toLocaleTimeString('ru-RU', { timeZone: 'Asia/Tashkent', hour: '2-digit', minute: '2-digit', hour12: false });
+  const run = () => sendReminders().then((n) => console.log(`eslatma: ${n} ta yuborildi`)).catch((e) => console.error('eslatma:', e.message));
+  setInterval(() => { if (hm() === '19:00') run(); }, 60_000);
+  if (process.env.REMIND_NOW === '1') run();   // sinov: darhol yuborish
+}
+
 /* ---- Lokal bot: Telegram'dan yangilanishlarni o'zi oladi ---- */
 if (process.env.TG_POLLING === '1' && process.env.TELEGRAM_BOT_TOKEN) {
   const T = (m, b) => fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${m}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }).then((r) => r.json());

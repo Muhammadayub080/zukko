@@ -3,6 +3,17 @@ export const LANGS = { uz: "🇺🇿 O'zbekcha", ru: '🇷🇺 Русский', 
 
 const T = {
   uz: {
+    playBtn: "🎮 So'zlarni takrorlash",
+    play: (n) => n ? `🎮 <b>So'z o'yini</b>
+
+Yodlangan <b>${n} ta</b> so'zingizdan o'yin tayyor. Qaysi tillarda o'ynashni o'yin ichida tanlaysiz.` : `🎮 <b>So'z o'yini</b>
+
+Hali yodlangan so'zingiz yo'q. Saytda so'zni tarjima qilib, <b>«Yodlash»</b> tugmasini bosing — so'ng shu yerda o'ynaysiz. Hozircha namuna so'zlar bilan sinab ko'ring.`,
+    noApp: "O'yin hali sozlanmagan (APP_URL yo'q).",
+    reminder: (n, s) => `⏰ <b>Bugun so'zlarni takrorlamadingiz!</b>
+
+Yodlangan <b>${n} ta</b> so'zingiz sizni kutyapti. 2 daqiqalik o'yin — va ular esdan chiqmaydi.${s > 1 ? `
+🔥 <b>${s} kunlik</b> seriyangizni uzmang!` : ''}`,
     chooseLang: '🌐 Tilni tanlang:',
     langSaved: "✅ Til saqlandi: O'zbekcha",
     welcome: (n) => `Salom, ${n}! 👋\n\n<b>Zukko</b> — so'z yodlash ustozi.\nSaytga kirish uchun pastdagi <b>«🔐 Login»</b> tugmasini bosing.`,
@@ -23,9 +34,20 @@ const T = {
     needLogin: 'Avval «🔐 Login» tugmasini bosing.',
     settings: '⚙️ Sozlamalar\n\nTilni almashtirish:',
     newChat: '🆕 Yangi suhbat boshlandi. Eski kodlar bekor qilindi.',
-    menu: { start: 'Boshlash', login: 'Saytga kirish kodi', settings: 'Sozlamalar (til)', newchat: 'Yangi suhbat' },
+    menu: { start: 'Boshlash', login: 'Saytga kirish kodi', play: "Yodlangan so'zlardan o'yin", settings: 'Sozlamalar (til)', newchat: 'Yangi suhbat' },
   },
   ru: {
+    playBtn: '🎮 Повторить слова',
+    play: (n) => n ? `🎮 <b>Игра со словами</b>
+
+Игра из ваших <b>${n}</b> выученных слов готова. Языки выберете внутри игры.` : `🎮 <b>Игра со словами</b>
+
+Выученных слов пока нет. Переведите слово на сайте и нажмите <b>«Yodlash»</b> — потом играйте здесь. А пока попробуйте на примерах.`,
+    noApp: 'Игра ещё не настроена (нет APP_URL).',
+    reminder: (n, s) => `⏰ <b>Сегодня вы не повторили слова!</b>
+
+Вас ждут <b>${n}</b> выученных слов. Игра на 2 минуты — и они не забудутся.${s > 1 ? `
+🔥 Не прерывайте серию: <b>${s} дн.</b>!` : ''}`,
     chooseLang: '🌐 Выберите язык:',
     langSaved: '✅ Язык сохранён: Русский',
     welcome: (n) => `Привет, ${n}! 👋\n\n<b>Zukko</b> — помощник для запоминания слов.\nЧтобы войти на сайт, нажмите <b>«🔐 Войти»</b> ниже.`,
@@ -46,9 +68,20 @@ const T = {
     needLogin: 'Сначала нажмите «🔐 Войти».',
     settings: '⚙️ Настройки\n\nСменить язык:',
     newChat: '🆕 Новый чат начат. Старые коды отменены.',
-    menu: { start: 'Начать', login: 'Код для входа на сайт', settings: 'Настройки (язык)', newchat: 'Новый чат' },
+    menu: { start: 'Начать', login: 'Код для входа на сайт', play: 'Игра из выученных слов', settings: 'Настройки (язык)', newchat: 'Новый чат' },
   },
   en: {
+    playBtn: '🎮 Review words',
+    play: (n) => n ? `🎮 <b>Word game</b>
+
+A game from your <b>${n}</b> learned words is ready. You'll pick the languages inside the game.` : `🎮 <b>Word game</b>
+
+No learned words yet. Translate a word on the website and tap <b>«Yodlash»</b> — then play here. Meanwhile, try it with sample words.`,
+    noApp: "The game isn't set up yet (no APP_URL).",
+    reminder: (n, s) => `⏰ <b>You haven't reviewed your words today!</b>
+
+<b>${n}</b> learned words are waiting. A 2-minute game keeps them fresh.${s > 1 ? `
+🔥 Don't break your <b>${s}-day</b> streak!` : ''}`,
     chooseLang: '🌐 Choose your language:',
     langSaved: '✅ Language saved: English',
     welcome: (n) => `Hi, ${n}! 👋\n\n<b>Zukko</b> — your word-learning tutor.\nTo sign in to the website, tap <b>«🔐 Login»</b> below.`,
@@ -69,7 +102,7 @@ const T = {
     needLogin: 'Tap «🔐 Login» first.',
     settings: '⚙️ Settings\n\nChange language:',
     newChat: '🆕 New chat started. Old codes were cancelled.',
-    menu: { start: 'Start', login: 'Website sign-in code', settings: 'Settings (language)', newchat: 'New chat' },
+    menu: { start: 'Start', login: 'Website sign-in code', play: 'Game from learned words', settings: 'Settings (language)', newchat: 'New chat' },
   },
 };
 export const t = (lang) => T[lang] || T.uz;

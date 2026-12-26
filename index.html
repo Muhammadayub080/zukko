@@ -64,6 +64,9 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 .hrow .hitem{flex:1;min-width:0}
 .hdel{flex:none;width:36px;border:2px solid var(--ink);border-radius:10px;background:#fff;font:800 20px/1 Manrope,sans-serif;color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .hdel:hover,.hdel:focus-visible{background:var(--red);color:#fff}
+.tgplay{background:#229ed9;font-size:14px;width:100%;text-align:center}
+.tgplay svg{width:20px;height:20px;flex:none}
+.tgplay small{display:block;font-weight:600;font-size:12px;opacity:.9}
 #learn[disabled]{background:#c9f3e2;cursor:default;box-shadow:none}
 .hrow.new{animation:hnew .5s ease}
 @keyframes hnew{from{transform:translateX(-12px);opacity:0;background:var(--y)}to{transform:none;opacity:1}}
@@ -345,6 +348,7 @@ footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <aside class="box hist" aria-labelledby="histT">
         <div class="hh"><b id="histT">Yodlangan so'zlar</b><span class="hcnt" id="histCnt">0</span></div>
         <ol id="hist"></ol>
+        <a class="btn tgplay" id="histPlay" href="https://t.me/zukko_login_bot?start=play" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.4 4.1 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.4zM8.6 14l9.2-5.8c.4-.3.8-.1.5.2l-7.9 7.1-.3 3.3L8.6 14z"/></svg><span>🎮 Telegram'da takrorlash<small>yodlangan so'zlardan o'yin</small></span></a>
         <button type="button" class="hclr" id="histClr" hidden>Ro'yxatni tozalash</button>
       </aside>
     </div>
@@ -424,7 +428,7 @@ footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
 </section>
 
-<footer><div class="in"><span>© 2026 Zukko · CoddyCamp Start Up Arena 2026</span><span>Toshkent, O'zbekiston</span></div></footer>
+<footer><div class="in"><span>© 2026 Zukko · Demo Day 2026</span><span>Toshkent, O'zbekiston</span></div></footer>
 
 <script>
 {
@@ -668,7 +672,25 @@ Agar bunday so'z mavjud bo'lmasa: {"error":"topilmadi"}`;
 }
 /* Yodlangan so'zlar (yon panel): tarjima ostidagi «Yodlash» tugmasi bilan qo'shiladi, × bilan o'chiriladi */
 const HIST_KEY='zukko-yodlangan';
-const saveHist=()=>{try{localStorage.setItem(HIST_KEY,JSON.stringify(hist))}catch(_){}};
+const saveHist=()=>{try{localStorage.setItem(HIST_KEY,JSON.stringify(hist))}catch(_){}syncWords()};
+/* Yodlangan so'zlar Telegram botdagi hisobingizga ham yoziladi: Mini App o'yini va 19:00 eslatmasi shulardan foydalanadi */
+let syncT=0;
+function syncWords(now){
+  clearTimeout(syncT);
+  const send=async(retry)=>{
+    const s=store.get('zukko-session',null);if(!s||!user)return;
+    const local=!s.access_token;   // lokal sinov (Supabase'siz): raqam yuboriladi
+    const r=await fetch('/api/tg/words',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',...(local?{}:{Authorization:'Bearer '+s.access_token})},
+      body:JSON.stringify({words:hist,...(local?{phone:(s.user&&s.user.phone)||''}:{})})});
+    if(r.status===401&&retry&&!local&&s.refresh_token){   // sessiya eskirgan — yangilab, bir marta qayta urinamiz
+      const res=await sb('token?grant_type=refresh_token',{refresh_token:s.refresh_token});
+      if(res.ok&&res.j.access_token){sbSave(res.j);return send(false)}
+    }
+  };
+  const go=()=>send(true).catch(()=>{});
+  if(now)return go();
+  syncT=setTimeout(go,1200);
+}
 let hist=[];try{hist=JSON.parse(localStorage.getItem(HIST_KEY))||[]}catch(_){}
 function addHist(c){
   if(!c||c.err||!c.all)return;
@@ -678,7 +700,7 @@ function addHist(c){
 }
 function renderHist(fresh){
   const el=$('hist');if(!el)return;
-  $('histCnt').textContent=hist.length;$('histClr').hidden=!hist.length;
+  $('histCnt').textContent=hist.length;$('histClr').hidden=!hist.length;$('histPlay').hidden=!hist.length;
   el.innerHTML=hist.length?hist.map((h,n)=>{const v=h.all[lang]||h.all.en;return `<li class="hrow${fresh&&!n?' new':''}"><button type="button" class="hitem" data-h="${n}"><b>${esc(h.uz)}</b><span class="${lang==='ar'?'ar':''}" lang="${lang}">${v?esc(v.t):'—'}</span></button><button type="button" class="hdel" data-del="${n}" aria-label="«${esc(h.uz)}» so'zini ro'yxatdan o'chirish" title="O'chirish">×</button></li>`}).join('')
     :'<li class="hempty">Hali so\'z yo\'q. Tarjima ostidagi «Yodlash» tugmasini bossangiz, so\'z shu yerga qo\'shiladi.</li>';
 }
@@ -795,6 +817,7 @@ function enter(u){
   deck=d;ci=0;flipped=false;
   $('gate').hidden=true;document.body.classList.remove('locked');$('me').hidden=false;
   renderDeck();renderProfile();renderRes();
+  syncWords();
 }
 function showGate(){
   $('gate').hidden=false;document.body.classList.add('locked');$('me').hidden=true;
@@ -899,7 +922,8 @@ function makeSag(inp){
 }
 /* ===== Telegram orqali kirish: @bot → «🔐 Login» → 6 xonali kod (6 daqiqa) → saytda faqat kod ===== */
 const TG_BOT='zukko_login_bot';   // Telegram bot: t.me/zukko_login_bot
-$('tgLink').href='https://t.me/'+TG_BOT+'?start=login';$('tgName').textContent='@'+TG_BOT;
+$('tgLink').href='https://t.me/'+TG_BOT+'?start=login';$('histPlay').href='https://t.me/'+TG_BOT+'?start=play';
+$('histPlay').addEventListener('click',()=>syncWords(true));   // bot ochilguncha so'zlar yetib boradi$('tgName').textContent='@'+TG_BOT;
 $('tgLink').addEventListener('click',()=>setTimeout(()=>$('tgCode').focus(),300));
 const codeSag=makeSag($('tgCode'));
 $('tgCode').addEventListener('input',e=>{
