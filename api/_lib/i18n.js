@@ -4,6 +4,9 @@ export const LANGS = { uz: "🇺🇿 O'zbekcha", ru: '🇷🇺 Русский', 
 const T = {
   uz: {
     playBtn: "🎮 So'zlarni takrorlash",
+    openGame: (b) => `🎮 So'z o'yini alohida botda: @${b}\nPastdagi tugmani bosing — o'yin boti ochiladi.`,
+    gameHello: (name) => `Salom, ${name}! 👋\n\n<b>Zukko o'yini</b> — saytda yodlagan so'zlaringizni o'yin orqali takrorlaysiz.\nHar kuni <b>19:00</b> da, agar o'sha kuni o'ynamagan bo'lsangiz, eslatib qo'yaman.`,
+    gameMenu: { start: 'Boshlash', play: "O'yinni ochish", settings: 'Til' },
     play: (n) => n ? `🎮 <b>So'z o'yini</b>
 
 Yodlangan <b>${n} ta</b> so'zingizdan o'yin tayyor. Qaysi tillarda o'ynashni o'yin ichida tanlaysiz.` : `🎮 <b>So'z o'yini</b>
@@ -38,6 +41,9 @@ Yodlangan <b>${n} ta</b> so'zingiz sizni kutyapti. 2 daqiqalik o'yin — va ular
   },
   ru: {
     playBtn: '🎮 Повторить слова',
+    openGame: (b) => `🎮 Игра со словами — в отдельном боте: @${b}\nНажмите кнопку ниже, чтобы открыть его.`,
+    gameHello: (name) => `Привет, ${name}! 👋\n\n<b>Игра Zukko</b> — повторяйте слова, выученные на сайте, в игре.\nКаждый день в <b>19:00</b> напомню, если вы ещё не играли.`,
+    gameMenu: { start: 'Начать', play: 'Открыть игру', settings: 'Язык' },
     play: (n) => n ? `🎮 <b>Игра со словами</b>
 
 Игра из ваших <b>${n}</b> выученных слов готова. Языки выберете внутри игры.` : `🎮 <b>Игра со словами</b>
@@ -72,6 +78,9 @@ Yodlangan <b>${n} ta</b> so'zingiz sizni kutyapti. 2 daqiqalik o'yin — va ular
   },
   en: {
     playBtn: '🎮 Review words',
+    openGame: (b) => `🎮 The word game lives in a separate bot: @${b}\nTap the button below to open it.`,
+    gameHello: (name) => `Hi, ${name}! 👋\n\n<b>Zukko game</b> — review the words you learned on the website by playing.\nEvery day at <b>19:00</b> I'll remind you if you haven't played yet.`,
+    gameMenu: { start: 'Start', play: 'Open the game', settings: 'Language' },
     play: (n) => n ? `🎮 <b>Word game</b>
 
 A game from your <b>${n}</b> learned words is ready. You'll pick the languages inside the game.` : `🎮 <b>Word game</b>

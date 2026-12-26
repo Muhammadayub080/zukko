@@ -66,14 +66,13 @@ if (process.env.TELEGRAM_BOT_TOKEN) {
   if (process.env.REMIND_NOW === '1') run();   // sinov: darhol yuborish
 }
 
-/* ---- Lokal bot: Telegram'dan yangilanishlarni o'zi oladi ---- */
-if (process.env.TG_POLLING === '1' && process.env.TELEGRAM_BOT_TOKEN) {
-  const T = (m, b) => fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${m}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }).then((r) => r.json());
-  const { default: hook } = await import(pathToFileURL(path.join(ROOT, 'api/tg/webhook.js')).href);
+/* ---- Lokal botlar: Telegram'dan yangilanishlarni o'zi oladi (login boti va o'yin boti) ---- */
+async function poll(token, hookFile, label, setup) {
+  const T = (m, b) => fetch(`https://api.telegram.org/bot${token}/${m}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }).then((r) => r.json());
+  const { default: hook } = await import(pathToFileURL(path.join(ROOT, hookFile)).href);
   await T('deleteWebhook');
-  const { setupMenu } = await import(pathToFileURL(path.join(ROOT, 'api/_lib/tg.js')).href);
-  await setupMenu().catch((e) => console.error('menyu:', e.message));
-  console.log(`Bot lokal rejimda ishlayapti (polling)${process.env.SUPABASE_SERVICE_ROLE_KEY ? '' : ' — Supabase kaliti yo\'q: kodlar server xotirasida'}.`);
+  await setup().catch((e) => console.error(label, 'menyu:', e.message));
+  console.log(`${label} lokal rejimda ishlayapti (polling)${process.env.SUPABASE_SERVICE_ROLE_KEY ? '' : " — Supabase kaliti yo'q: ma'lumotlar server xotirasida"}.`);
   let offset = 0;
   for (;;) {
     try {
@@ -82,10 +81,15 @@ if (process.env.TG_POLLING === '1' && process.env.TELEGRAM_BOT_TOKEN) {
         offset = u.update_id + 1;
         // faqat turi yoziladi (raqam/ism logga tushmaydi)
         const kind = u.callback_query ? `tugma: ${u.callback_query.data}` : u.message && u.message.contact ? 'raqam yuborildi' : u.message && u.message.text ? `xabar: ${u.message.text.startsWith('/') ? u.message.text.split(' ')[0] : 'matn'}` : 'boshqa';
-        console.log(`bot ← ${kind}`);
+        console.log(`${label} ← ${kind}`);
         const res = wrapRes({ statusCode: 200, setHeader() {}, end() {} });
         await hook({ method: 'POST', headers: { 'x-telegram-bot-api-secret-token': process.env.TELEGRAM_WEBHOOK_SECRET }, body: u }, res);
       }
-    } catch (e) { console.error('polling (internet?):', e.cause ? e.cause.code || e.cause.message : e.message, '— 3 soniyadan keyin qayta urinaman'); await new Promise((r) => setTimeout(r, 3000)); }
+    } catch (e) { console.error(label, 'polling (internet?):', e.cause ? e.cause.code || e.cause.message : e.message, '— 3 soniyadan keyin qayta urinaman'); await new Promise((r) => setTimeout(r, 3000)); }
   }
+}
+if (process.env.TG_POLLING === '1') {
+  const lib = await import(pathToFileURL(path.join(ROOT, 'api/_lib/tg.js')).href);
+  if (process.env.TELEGRAM_BOT_TOKEN) poll(process.env.TELEGRAM_BOT_TOKEN, 'api/tg/webhook.js', 'login bot', lib.setupMenu);
+  if (process.env.GAME_BOT_TOKEN) poll(process.env.GAME_BOT_TOKEN, 'api/game/webhook.js', "o'yin bot", lib.setupGame);
 }

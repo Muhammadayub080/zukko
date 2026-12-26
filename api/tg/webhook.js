@@ -1,7 +1,7 @@
 // Telegram bot. ☰ menyu: /start · /login · /play (so'z o'yini) · /settings (til) · /newchat
 // Birinchi marta: /start → til → «🔐 Login» → «📱 Raqamni yuborish» → 6 xonali kod (6 daqiqa)
 // Qaytgan foydalanuvchi: hech narsa so'ralmaydi — pastda doim «🔑 Yangi kod olish» tugmasi, bosilsa darhol kod
-import { handle, normPhone, store, issueCode, tg, langKb, loginKb, codeKb, phoneKb, playKb } from '../_lib/tg.js';
+import { handle, normPhone, store, issueCode, tg, langKb, loginKb, codeKb, phoneKb, playKb, gameOn, gameBot } from '../_lib/tg.js';
 import { t, LANGS, isLoginText, isCodeText } from '../_lib/i18n.js';
 
 const say = (chat, text, reply_markup) => tg('sendMessage', { chat_id: chat, text, parse_mode: 'HTML', ...(reply_markup ? { reply_markup } : {}) });
@@ -20,6 +20,8 @@ export default handle(async (req, res, u) => {
 
   // 🎮 o'yin: Mini App'ni ochadigan tugma (saytdagi «Telegram'da takrorlash» → t.me/bot?start=play)
   const play = async (l) => {
+    // o'yin boti sozlangan bo'lsa — o'sha botga yo'naltiramiz
+    if (gameOn()) return say(chat, t(l).openGame(gameBot()), { inline_keyboard: [[{ text: t(l).playBtn, url: `https://t.me/${gameBot()}?start=play` }]] });
     const kb = playKb(l);
     await say(chat, kb ? t(l).play((user.words || []).length) : t(l).noApp, kb);
   };

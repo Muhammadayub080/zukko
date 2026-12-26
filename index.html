@@ -922,8 +922,11 @@ function makeSag(inp){
 }
 /* ===== Telegram orqali kirish: @bot → «🔐 Login» → 6 xonali kod (6 daqiqa) → saytda faqat kod ===== */
 const TG_BOT='zukko_login_bot';   // Telegram bot: t.me/zukko_login_bot
-$('tgLink').href='https://t.me/'+TG_BOT+'?start=login';$('histPlay').href='https://t.me/'+TG_BOT+'?start=play';
-$('histPlay').addEventListener('click',()=>syncWords(true));   // bot ochilguncha so'zlar yetib boradi$('tgName').textContent='@'+TG_BOT;
+$('tgLink').href='https://t.me/'+TG_BOT+'?start=login';$('tgName').textContent='@'+TG_BOT;
+/* «Telegram'da takrorlash» — alohida o'yin botini ochadi (server aytadi qaysi bot; sozlanmagan bo'lsa — login boti) */
+$('histPlay').href='https://t.me/'+TG_BOT+'?start=play';
+fetch('/api/game/config').then(r=>r.ok?r.json():{}).then(j=>{if(j&&/^\w{5,32}$/.test(j.bot||''))$('histPlay').href='https://t.me/'+j.bot+'?start=play'}).catch(()=>{});
+$('histPlay').addEventListener('click',()=>syncWords(true));   // bot ochilguncha so'zlar yetib boradi
 $('tgLink').addEventListener('click',()=>setTimeout(()=>$('tgCode').focus(),300));
 const codeSag=makeSag($('tgCode'));
 $('tgCode').addEventListener('input',e=>{
