@@ -22,11 +22,22 @@ function wrapRes(res) {
   res.json = (o) => { res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(o)); return res; };
   return res;
 }
+// lokal bot ham, Supabase kaliti ham yo'q — kod tekshiruvi internetdagi saytga uzatiladi (API_PROXY bilan o'zgartirsa bo'ladi)
+const REMOTE = process.env.TG_POLLING === '1' || process.env.SUPABASE_SERVICE_ROLE_KEY ? '' : (process.env.API_PROXY || 'https://zukko-five.vercel.app').replace(/\/$/, '');
 async function api(req, res, name) {
   const file = path.join(ROOT, 'api', name + '.js');
   if (!/^[a-z0-9/-]+$/i.test(name) || !fs.existsSync(file)) return wrapRes(res).status(404).json({ error: 'topilmadi' });
   let raw = '';
   for await (const c of req) raw += c;
+  /* Bot internetdagi saytda (webhook) ishlasa, kodlar Supabase'da turadi. Lokalda Supabase kaliti bo'lmasa,
+     lokal xotira ularni bilmaydi va to'g'ri kodni ham «noto'g'ri» deydi — shuning uchun so'rovni o'sha saytga uzatamiz */
+  if (REMOTE && /^tg\/(verify|words)$/.test(name)) {
+    try {
+      const r = await fetch(`${REMOTE}/api/${name}`, { method: req.method, headers: { 'Content-Type': 'application/json', ...(req.headers.authorization ? { Authorization: req.headers.authorization } : {}) }, body: raw || undefined });
+      res.statusCode = r.status; res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      return res.end(await r.text());
+    } catch (e) { return wrapRes(res).status(502).json({ error: `${REMOTE} bilan bog'lanib bo'lmadi.` }); }
+  }
   try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = raw; }
   try {
     const mod = await import(pathToFileURL(file).href);
@@ -57,8 +68,9 @@ server.on('error', (e) => { if (e.code === 'EADDRINUSE' && port < 5510) server.l
 server.on('listening', () => console.log(`Zukko: http://localhost:${port}`));
 server.listen(port);
 
-/* ---- Lokal 19:00 eslatmasi (Vercel'da buni vercel.json → schedules bajaradi) ---- */
-if (process.env.TELEGRAM_BOT_TOKEN) {
+/* ---- Lokal 19:00 eslatmasi (Vercel'da buni vercel.json → schedules bajaradi) ----
+   faqat botlar lokal ishlaganda (TG_POLLING=1): aks holda eslatmani Vercel yuboradi va ikki marta kelmasin */
+if (process.env.TELEGRAM_BOT_TOKEN && process.env.TG_POLLING === '1') {
   const { sendReminders } = await import(pathToFileURL(path.join(ROOT, 'api/_lib/tg.js')).href);
   const hm = () => new Date().toLocaleTimeString('ru-RU', { timeZone: 'Asia/Tashkent', hour: '2-digit', minute: '2-digit', hour12: false });
   const run = () => sendReminders().then((n) => console.log(`eslatma: ${n} ta yuborildi`)).catch((e) => console.error('eslatma:', e.message));
